@@ -96,4 +96,9 @@
     <string name="start_timer_before">Fai partire il timer prima!</string>
     <string name="exercise_done_toast">Esercizi svolti:</string>
     <string name="password_changed">Password cambiata con successo</string>
+
+    <!-- Strings used for AI Chat -->
+    <string name="ai_waiting">In attesa di Gemini…</string>
+    <string name="ai_error">Errore: %1$s</string>
+    <string name="ai_complete">\n\n-- PIANO COMPLETATO --</string>
 </resources>

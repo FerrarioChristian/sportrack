@@ -8,6 +8,6 @@
     <include app:graph="@navigation/exercises" />
     <include app:graph="@navigation/schedule" />
     <include app:graph="@navigation/settings" />
-
+    <include app:graph="@navigation/ai_chat" />
 
 </navigation>
