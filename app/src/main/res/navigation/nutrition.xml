@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nutrition"
+    app:startDestination="@id/mealPlanFragment">
+
+    <fragment
+        android:id="@+id/mealPlanFragment"
+        android:name="it.unimib.icasiduso.sportrack.ui.nutrition.MealPlanFragment"
+        android:label="MealPlanFragment"
+        tools:layout="@layout/fragment_meal_plan">
+        <action
+            android:id="@+id/action_mealPlanFragment_to_foodCategoriesFragment"
+            app:destination="@id/foodCategoriesFragment" />
+        <action
+            android:id="@+id/action_mealPlanFragment_to_listMealFoodsFragment"
+            app:destination="@id/listMealFoodsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/foodCategoriesFragment"
+        android:name="it.unimib.icasiduso.sportrack.ui.nutrition.FoodCategoriesFragment"
+        android:label="FoodCategoriesFragment"
+        tools:layout="@layout/fragment_food_categories">
+        <argument
+            android:name="mealPlanId"
+            app:argType="long" />
+        <action
+            android:id="@+id/action_foodCategoriesFragment_to_listFoodsFragment"
+            app:destination="@id/listFoodsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/listFoodsFragment"
+        android:name="it.unimib.icasiduso.sportrack.ui.nutrition.ListFoodsFragment"
+        android:label="ListFoodsFragment"
+        tools:layout="@layout/fragment_list_foods">
+        <argument
+            android:name="mealPlanId"
+            app:argType="long" />
+        <argument
+            android:name="category"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/listMealFoodsFragment"
+        android:name="it.unimib.icasiduso.sportrack.ui.nutrition.ListMealFoodsFragment"
+        android:label="ListMealFoodsFragment"
+        tools:layout="@layout/fragment_list_meal_foods">
+        <argument
+            android:name="mealPlanId"
+            app:argType="long" />
+        <action
+            android:id="@+id/action_listMealFoodsFragment_to_foodCategoriesFragment"
+            app:destination="@id/foodCategoriesFragment" />
+    </fragment>
+
+</navigation>

@@ -1,0 +1,124 @@
+package it.unimib.icasiduso.sportrack.ui.nutrition;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.FirebaseAuth;
+
+import it.unimib.icasiduso.sportrack.R;
+import it.unimib.icasiduso.sportrack.adapters.FoodRecyclerViewAdapter;
+import it.unimib.icasiduso.sportrack.data.repository.food.IFoodRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.IMealFoodRepository;
+import it.unimib.icasiduso.sportrack.databinding.FragmentListFoodsBinding;
+import it.unimib.icasiduso.sportrack.model.food.Food;
+import it.unimib.icasiduso.sportrack.model.food.MealFood;
+import it.unimib.icasiduso.sportrack.utils.ServiceLocator;
+import it.unimib.icasiduso.sportrack.viewmodel.FoodViewModel;
+import it.unimib.icasiduso.sportrack.viewmodel.MealFoodViewModel;
+
+public class ListFoodsFragment extends Fragment implements FoodRecyclerViewAdapter.OnItemClickListener {
+
+    private FoodViewModel foodViewModel;
+    private MealFoodViewModel mealFoodViewModel;
+    private FoodRecyclerViewAdapter foodRecyclerViewAdapter;
+    private FragmentListFoodsBinding binding;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        IFoodRepository foodRepository = ServiceLocator.getInstance().getFoodRepository();
+        foodViewModel = new ViewModelProvider(requireActivity(), new FoodViewModel.Factory(foodRepository)).get(FoodViewModel.class);
+
+        IMealFoodRepository mealFoodRepository = ServiceLocator.getInstance().getMealFoodRepository();
+        mealFoodViewModel = new ViewModelProvider(requireActivity(), new MealFoodViewModel.Factory(mealFoodRepository)).get(MealFoodViewModel.class);
+    }
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        binding = FragmentListFoodsBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        foodRecyclerViewAdapter = new FoodRecyclerViewAdapter(this);
+        binding.recyclerviewFoodList.setAdapter(foodRecyclerViewAdapter);
+
+        binding.searchViewFood.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                if (!query.isEmpty()) {
+                    foodViewModel.getFoods(query);
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                return false;
+            }
+        });
+
+        observeViewModel();
+    }
+
+    private void observeViewModel() {
+        foodViewModel.getFoodsLiveData().observe(getViewLifecycleOwner(), result -> {
+            if (result.isSuccess()) {
+                foodRecyclerViewAdapter.setFoods(result.getSuccessData());
+            } else {
+                Toast.makeText(getActivity(), getString(R.string.loading_error_check_internet), Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        foodViewModel.getIsLoadingLiveData().observe(getViewLifecycleOwner(), isLoading -> {
+            binding.progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    @Override
+    public void onFoodClick(Food food) {
+        showAddFoodDialog(food);
+    }
+
+    private void showAddFoodDialog(Food food) {
+        View customView = LayoutInflater.from(getContext()).inflate(R.layout.new_schedule_dialog, null);
+        TextInputLayout quantityInput = customView.findViewById(R.id.scheduleName);
+        quantityInput.setHint(getString(R.string.quantity, 0.0).split(":")[0]);
+        customView.findViewById(R.id.difficultyButton).setVisibility(View.GONE);
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(food.getLabel())
+                .setView(customView)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.add, (dialog, which) -> {
+                    String quantityStr = quantityInput.getEditText().getText().toString();
+                    if (!quantityStr.isEmpty()) {
+                        double quantity = Double.parseDouble(quantityStr);
+                        long mealPlanId = ListFoodsFragmentArgs.fromBundle(getArguments()).getMealPlanId();
+                        String userId = FirebaseAuth.getInstance().getUid();
+                        mealFoodViewModel.newMealFood(new MealFood(quantity, food.getId(), mealPlanId, userId));
+                        Toast.makeText(getContext(), R.string.saved_meal_food, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .show();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}
