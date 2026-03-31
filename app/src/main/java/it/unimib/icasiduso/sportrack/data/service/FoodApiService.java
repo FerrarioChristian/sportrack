@@ -1,21 +1,22 @@
 package it.unimib.icasiduso.sportrack.data.service;
 
-import it.unimib.icasiduso.sportrack.model.food.EdamamRecipeResponse;
-import it.unimib.icasiduso.sportrack.model.food.PlanRequest;
+import it.unimib.icasiduso.sportrack.model.food.MealDBResponse;
+import it.unimib.icasiduso.sportrack.model.food.MealDBCategoryResponse;
 import retrofit2.Call;
-import retrofit2.http.Body;
-import retrofit2.http.Header;
-import retrofit2.http.POST;
-import retrofit2.http.Path;
+import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 public interface FoodApiService {
-    @POST("api/meal-planner/v1/{app_id}/select")
-    Call<EdamamRecipeResponse> getMealPlannerRecipes(
-            @Path("app_id") String appId,
-            @Query("app_key") String apiKey,
-            @Query("q") String query,
-            @Header("Edamam-Account-User") String userId,
-            @Body PlanRequest request
+    @GET("api/json/v1/1/search.php")
+    Call<MealDBResponse> searchFood(
+            @Query("s") String query
     );
+
+    @GET("api/json/v1/1/filter.php")
+    Call<MealDBResponse> filterByCategory(
+            @Query("c") String category
+    );
+
+    @GET("api/json/v1/1/categories.php")
+    Call<MealDBCategoryResponse> getCategories();
 }

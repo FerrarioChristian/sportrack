@@ -14,12 +14,14 @@ public class MealPlanViewModel extends ViewModel {
     private final MutableLiveData<Boolean> isLoadingLiveData = new MutableLiveData<>();
     private final MutableLiveData<List<MealPlan>> mealPlansLiveData = new MutableLiveData<>();
     private final IMealPlanRepository mealPlanRepository;
+    private String currentUserId;
 
     public MealPlanViewModel(IMealPlanRepository mealPlanRepository) {
         this.mealPlanRepository = mealPlanRepository;
     }
 
     public MutableLiveData<List<MealPlan>> getMealPlans(String userId) {
+        this.currentUserId = userId;
         isLoadingLiveData.postValue(true);
         mealPlanRepository.getMealPlans(userId, new IMealPlanRepository.GetMealPlansCallback() {
             @Override
@@ -40,7 +42,9 @@ public class MealPlanViewModel extends ViewModel {
         mealPlanRepository.newMealPlan(mealPlan, new IMealPlanRepository.SaveMealPlanCallback() {
             @Override
             public void onSuccess() {
-                // Refresh or handle success
+                if (currentUserId != null) {
+                    getMealPlans(currentUserId);
+                }
             }
 
             @Override

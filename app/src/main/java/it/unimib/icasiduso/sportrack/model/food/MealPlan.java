@@ -5,7 +5,7 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(indices = {@Index(value = {"userId", "id"}, unique = true)})
+@Entity(indices = {@Index(value = {"userId", "name"}, unique = true)})
 public class MealPlan {
     @PrimaryKey(autoGenerate = true)
     private long id;

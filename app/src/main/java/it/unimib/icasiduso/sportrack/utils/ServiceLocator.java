@@ -14,6 +14,12 @@ import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.data.database.ExerciseRoomDatabase;
 import it.unimib.icasiduso.sportrack.data.repository.exercise.ExerciseRepository;
 import it.unimib.icasiduso.sportrack.data.repository.exercise.IExerciseRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.FoodRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.IFoodRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.IMealFoodRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.IMealPlanRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.MealFoodRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.MealPlanRepository;
 import it.unimib.icasiduso.sportrack.data.repository.schedule.IScheduleRepository;
 import it.unimib.icasiduso.sportrack.data.repository.schedule.ScheduleRepository;
 import it.unimib.icasiduso.sportrack.data.repository.user.IUserRepository;
@@ -21,9 +27,19 @@ import it.unimib.icasiduso.sportrack.data.repository.user.UserRepository;
 import it.unimib.icasiduso.sportrack.data.repository.workout_exercise.IWorkoutExercisesRepository;
 import it.unimib.icasiduso.sportrack.data.repository.workout_exercise.WorkoutExercisesRepository;
 import it.unimib.icasiduso.sportrack.data.service.ExercisesApiService;
+import it.unimib.icasiduso.sportrack.data.service.FoodApiService;
 import it.unimib.icasiduso.sportrack.data.source.exercise.ExerciseLocalDataSource;
 import it.unimib.icasiduso.sportrack.data.source.exercise.ExerciseRemoteDataSource;
 import it.unimib.icasiduso.sportrack.data.source.exercise.IExerciseDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.FoodLocalDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.FoodRemoteDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.IFoodDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.IMealFoodDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.IMealPlanDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.MealFoodLocalDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.MealFoodRemoteDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.MealPlanLocalDataSource;
+import it.unimib.icasiduso.sportrack.data.source.food.MealPlanRemoteDataSource;
 import it.unimib.icasiduso.sportrack.data.source.schedule.IScheduleDataSource;
 import it.unimib.icasiduso.sportrack.data.source.schedule.ScheduleLocalDataSource;
 import it.unimib.icasiduso.sportrack.data.source.schedule.ScheduleRemoteDataSource;
@@ -61,6 +77,13 @@ public class ServiceLocator {
                         new ExerciseDeserializer()).create()))
                 .build();
         return retrofit.create(ExercisesApiService.class);
+    }
+
+    public FoodApiService getFoodApiService() {
+        Retrofit retrofit = new Retrofit.Builder().baseUrl("https://www.themealdb.com/")
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+        return retrofit.create(FoodApiService.class);
     }
 
     public ExerciseRoomDatabase getExerciseDatabase() {
@@ -111,6 +134,27 @@ public class ServiceLocator {
         IScheduleDataSource.Remote scheduleRemoteDataSource = new ScheduleRemoteDataSource();
 
         return new ScheduleRepository(scheduleLocalDataSource, scheduleRemoteDataSource);
+    }
+
+    public IFoodRepository getFoodRepository() {
+        IFoodDataSource.Local foodLocalDataSource = new FoodLocalDataSource(getExerciseDatabase());
+        IFoodDataSource.Remote foodRemoteDataSource = new FoodRemoteDataSource(getFoodApiService());
+
+        return new FoodRepository(foodLocalDataSource, foodRemoteDataSource);
+    }
+
+    public IMealPlanRepository getMealPlanRepository() {
+        IMealPlanDataSource.Local mealPlanLocalDataSource = new MealPlanLocalDataSource(getExerciseDatabase());
+        IMealPlanDataSource.Remote mealPlanRemoteDataSource = new MealPlanRemoteDataSource();
+
+        return new MealPlanRepository(mealPlanLocalDataSource, mealPlanRemoteDataSource);
+    }
+
+    public IMealFoodRepository getMealFoodRepository() {
+        IMealFoodDataSource.Local mealFoodLocalDataSource = new MealFoodLocalDataSource(getExerciseDatabase());
+        IMealFoodDataSource.Remote mealFoodRemoteDataSource = new MealFoodRemoteDataSource();
+
+        return new MealFoodRepository(mealFoodLocalDataSource, mealFoodRemoteDataSource, getFoodRepository());
     }
 
 }

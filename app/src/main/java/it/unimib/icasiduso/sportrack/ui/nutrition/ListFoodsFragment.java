@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -13,7 +15,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 
 import it.unimib.icasiduso.sportrack.R;
@@ -56,6 +57,11 @@ public class ListFoodsFragment extends Fragment implements FoodRecyclerViewAdapt
         foodRecyclerViewAdapter = new FoodRecyclerViewAdapter(this);
         binding.recyclerviewFoodList.setAdapter(foodRecyclerViewAdapter);
 
+        String category = ListFoodsFragmentArgs.fromBundle(getArguments()).getCategory();
+        if (category != null && !category.isEmpty()) {
+            foodViewModel.getFoodsByCategory(category);
+        }
+
         binding.searchViewFood.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
@@ -94,23 +100,42 @@ public class ListFoodsFragment extends Fragment implements FoodRecyclerViewAdapt
     }
 
     private void showAddFoodDialog(Food food) {
-        View customView = LayoutInflater.from(getContext()).inflate(R.layout.new_schedule_dialog, null);
-        TextInputLayout quantityInput = customView.findViewById(R.id.scheduleName);
-        quantityInput.setHint(getString(R.string.quantity, 0.0).split(":")[0]);
-        customView.findViewById(R.id.difficultyButton).setVisibility(View.GONE);
+        View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_add_meal_food, null);
+        AutoCompleteTextView daySpinner = dialogView.findViewById(R.id.day_spinner);
+        AutoCompleteTextView typeSpinner = dialogView.findViewById(R.id.type_spinner);
+
+        String[] days = {
+                getString(R.string.monday), getString(R.string.tuesday), getString(R.string.wednesday),
+                getString(R.string.thursday), getString(R.string.friday), getString(R.string.saturday),
+                getString(R.string.sunday)
+        };
+        ArrayAdapter<String> daysAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, days);
+        daySpinner.setAdapter(daysAdapter);
+
+        String[] types = {
+                getString(R.string.breakfast), getString(R.string.lunch), getString(R.string.dinner), getString(R.string.snack)
+        };
+        ArrayAdapter<String> typesAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, types);
+        typeSpinner.setAdapter(typesAdapter);
 
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(food.getLabel())
-                .setView(customView)
+                .setView(dialogView)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.add, (dialog, which) -> {
-                    String quantityStr = quantityInput.getEditText().getText().toString();
-                    if (!quantityStr.isEmpty()) {
-                        double quantity = Double.parseDouble(quantityStr);
+                    String selectedDay = daySpinner.getText().toString();
+                    String selectedType = typeSpinner.getText().toString();
+
+                    if (!selectedDay.isEmpty() && !selectedType.isEmpty()) {
                         long mealPlanId = ListFoodsFragmentArgs.fromBundle(getArguments()).getMealPlanId();
                         String userId = FirebaseAuth.getInstance().getUid();
-                        mealFoodViewModel.newMealFood(new MealFood(quantity, food.getId(), mealPlanId, userId));
+                        
+                        MealFood mealFood = new MealFood(food.getId(), mealPlanId, userId, selectedDay, selectedType);
+                        mealFoodViewModel.newMealFood(mealFood);
+                        
                         Toast.makeText(getContext(), R.string.saved_meal_food, Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(getContext(), R.string.invalid_input, Toast.LENGTH_SHORT).show();
                     }
                 })
                 .show();

@@ -13,9 +13,7 @@ import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 
-import it.unimib.icasiduso.sportrack.data.database.MealFoodWithFood;
 import it.unimib.icasiduso.sportrack.data.repository.food.IMealFoodRepository;
-import it.unimib.icasiduso.sportrack.model.food.Food;
 import it.unimib.icasiduso.sportrack.model.food.MealFood;
 
 public class MealFoodRemoteDataSource implements IMealFoodDataSource.Remote {
@@ -26,20 +24,20 @@ public class MealFoodRemoteDataSource implements IMealFoodDataSource.Remote {
     }
 
     @Override
-    public void getMealFoods(String userId, long mealPlanId, IMealFoodRepository.GetMealFoodsCallback callback) {
+    public void getMealFoods(String userId, long mealPlanId, IMealFoodRepository.GetMealFoodsRemoteCallback callback) {
         databaseReference.child(userId).child("mealFoods").child(String.valueOf(mealPlanId)).addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<MealFood> mealFoods = new ArrayList<>();
                 if (dataSnapshot.exists()) {
-                    List<MealFoodWithFood> mealFoods = new ArrayList<>();
                     for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                        MealFoodWithFood mealFoodWithFood = snapshot.getValue(MealFoodWithFood.class);
-                        mealFoods.add(mealFoodWithFood);
+                        MealFood mealFood = snapshot.getValue(MealFood.class);
+                        if (mealFood != null) {
+                            mealFoods.add(mealFood);
+                        }
                     }
-                    callback.onMealFoodsLoaded(mealFoods);
-                } else {
-                    callback.onMealFoodsLoaded(new ArrayList<>());
                 }
+                callback.onMealFoodsLoaded(mealFoods);
             }
 
             @Override
@@ -51,10 +49,11 @@ public class MealFoodRemoteDataSource implements IMealFoodDataSource.Remote {
 
     @Override
     public void newMealFood(MealFood mealFood, IMealFoodRepository.SaveMealFoodCallback callback) {
+        String key = String.valueOf(mealFood.getId());
         databaseReference.child(mealFood.getUserId())
                 .child("mealFoods")
                 .child(String.valueOf(mealFood.getMealPlanId()))
-                .child(String.valueOf(mealFood.getId()))
+                .child(key)
                 .setValue(mealFood)
                 .addOnSuccessListener(aVoid -> {
                     if (callback != null) callback.onSuccess();

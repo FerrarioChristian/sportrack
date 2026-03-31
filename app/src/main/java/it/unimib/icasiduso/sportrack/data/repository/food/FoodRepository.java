@@ -3,6 +3,7 @@ package it.unimib.icasiduso.sportrack.data.repository.food;
 import java.util.List;
 import it.unimib.icasiduso.sportrack.data.source.food.IFoodDataSource;
 import it.unimib.icasiduso.sportrack.model.food.Food;
+import it.unimib.icasiduso.sportrack.model.food.MealDBCategoryResponse;
 
 public class FoodRepository implements IFoodRepository {
     private final IFoodDataSource.Local foodLocalDataSource;
@@ -17,13 +18,10 @@ public class FoodRepository implements IFoodRepository {
     public void getFoods(String query, final GetFoodsCallback callback) {
         if (callback == null) return;
 
-        // Try to fetch from remote first or local? 
-        // For search, remote is better.
         foodRemoteDataSource.fetchFoods(query, new GetFoodsCallback() {
             @Override
             public void onSuccess(List<Food> foods) {
-                saveFoods(foods, null);
-                callback.onSuccess(foods);
+                saveFoods(foods, callback);
             }
 
             @Override
@@ -36,6 +34,31 @@ public class FoodRepository implements IFoodRepository {
                 foodLocalDataSource.getFoods(callback);
             }
         });
+    }
+
+    @Override
+    public void getFoodsByCategory(String category, GetFoodsCallback callback) {
+        foodRemoteDataSource.fetchFoodsByCategory(category, new GetFoodsCallback() {
+            @Override
+            public void onSuccess(List<Food> foods) {
+                saveFoods(foods, callback);
+            }
+
+            @Override
+            public void onDataNotAvailable() {
+                callback.onDataNotAvailable();
+            }
+
+            @Override
+            public void onFailure(Exception exception) {
+                callback.onFailure(exception);
+            }
+        });
+    }
+
+    @Override
+    public void getCategories(GetCategoriesCallback callback) {
+        foodRemoteDataSource.fetchCategories(callback);
     }
 
     @Override

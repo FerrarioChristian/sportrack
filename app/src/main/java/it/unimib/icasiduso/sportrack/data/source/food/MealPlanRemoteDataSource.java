@@ -25,19 +25,26 @@ public class MealPlanRemoteDataSource implements IMealPlanDataSource.Remote {
 
     @Override
     public void getMealPlans(String userId, IMealPlanRepository.GetMealPlansCallback callback) {
-        databaseReference.child(userId).child("mealPlans").addValueEventListener(new ValueEventListener() {
+        // Use addListenerForSingleValueEvent to avoid multiple triggers and buildup of listeners
+        databaseReference.child(userId).child("mealPlans").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<MealPlan> mealPlans = new ArrayList<>();
                 if (dataSnapshot.exists()) {
-                    List<MealPlan> mealPlans = new ArrayList<>();
                     for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                         MealPlan mealPlan = snapshot.getValue(MealPlan.class);
-                        mealPlans.add(mealPlan);
+                        if (mealPlan != null) {
+                            // Ensure the ID is correctly restored from the key if it's missing in the object
+                            if (mealPlan.getId() == 0 && snapshot.getKey() != null) {
+                                try {
+                                    mealPlan.setId(Long.parseLong(snapshot.getKey()));
+                                } catch (NumberFormatException ignored) {}
+                            }
+                            mealPlans.add(mealPlan);
+                        }
                     }
-                    callback.onMealPlansLoaded(mealPlans);
-                } else {
-                    callback.onMealPlansLoaded(new ArrayList<>());
                 }
+                callback.onMealPlansLoaded(mealPlans);
             }
 
             @Override

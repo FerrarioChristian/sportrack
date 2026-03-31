@@ -7,7 +7,7 @@ import it.unimib.icasiduso.sportrack.model.food.MealFood;
 
 public interface IMealFoodDataSource {
     interface Remote {
-        void getMealFoods(String userId, long mealPlanId, IMealFoodRepository.GetMealFoodsCallback callback);
+        void getMealFoods(String userId, long mealPlanId, IMealFoodRepository.GetMealFoodsRemoteCallback callback);
         void newMealFood(MealFood mealFood, IMealFoodRepository.SaveMealFoodCallback callback);
         void deleteMealFood(MealFood mealFood, IMealFoodRepository.SaveMealFoodCallback callback);
     }

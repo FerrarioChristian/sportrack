@@ -69,7 +69,7 @@ public class MealPlanFragment extends Fragment implements MealPlanRecyclerViewAd
         super.onCreate(savedInstanceState);
         IMealPlanRepository repository = ServiceLocator.getInstance().getMealPlanRepository();
         MealPlanViewModel.Factory factory = new MealPlanViewModel.Factory(repository);
-        mealPlanViewModel = new ViewModelProvider(requireActivity(), factory).get(MealPlanViewModel.class);
+        mealPlanViewModel = new ViewModelProvider(this, factory).get(MealPlanViewModel.class);
     }
 
     @Override

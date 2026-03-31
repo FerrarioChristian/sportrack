@@ -10,86 +10,104 @@ import java.util.List;
 import it.unimib.icasiduso.sportrack.data.repository.food.IFoodRepository;
 import it.unimib.icasiduso.sportrack.model.Result;
 import it.unimib.icasiduso.sportrack.model.food.Food;
+import it.unimib.icasiduso.sportrack.model.food.MealDBCategoryResponse;
 
 public class FoodViewModel extends ViewModel {
-    private final MutableLiveData<Boolean> isLoadingLiveData = new MutableLiveData<>();
-    private final MutableLiveData<Food> foodLiveData = new MutableLiveData<>();
-    private final MutableLiveData<Result<List<Food>>> foodsLiveData = new MutableLiveData<>();
-
     private final IFoodRepository foodRepository;
+    private final MutableLiveData<Result<List<Food>>> foodsLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Result<List<MealDBCategoryResponse.Category>>> categoriesLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isLoadingLiveData = new MutableLiveData<>();
 
     public FoodViewModel(IFoodRepository foodRepository) {
         this.foodRepository = foodRepository;
     }
 
-    public void setIsLoading(boolean isLoading) {
-        isLoadingLiveData.postValue(isLoading);
-    }
-
-    public MutableLiveData<Result<List<Food>>> getFoods(String query) {
-        setIsLoading(true);
+    public void getFoods(String query) {
+        isLoadingLiveData.setValue(true);
         foodRepository.getFoods(query, new IFoodRepository.GetFoodsCallback() {
             @Override
             public void onSuccess(List<Food> foods) {
-                setIsLoading(false);
                 foodsLiveData.postValue(new Result.Success<>(foods));
+                isLoadingLiveData.postValue(false);
             }
 
             @Override
             public void onDataNotAvailable() {
-                setIsLoading(false);
-                foodsLiveData.postValue(new Result.Error<>("No data available", new Exception("Data not available")));
+                foodsLiveData.postValue(new Result.Error<>(new Exception("No data available")));
+                isLoadingLiveData.postValue(false);
             }
 
             @Override
             public void onFailure(Exception exception) {
-                setIsLoading(false);
-                foodsLiveData.postValue(new Result.Error<>(exception.getMessage(), exception));
+                foodsLiveData.postValue(new Result.Error<>(exception));
+                isLoadingLiveData.postValue(false);
             }
         });
-        return foodsLiveData;
     }
 
-    public MutableLiveData<Food> getFoodById(long id) {
-        setIsLoading(true);
-        foodRepository.getFoodById(id, new IFoodRepository.FoodCallback() {
+    public void getFoodsByCategory(String category) {
+        isLoadingLiveData.setValue(true);
+        foodRepository.getFoodsByCategory(category, new IFoodRepository.GetFoodsCallback() {
             @Override
-            public void onSuccess(Food food) {
-                setIsLoading(false);
-                foodLiveData.postValue(food);
+            public void onSuccess(List<Food> foods) {
+                foodsLiveData.postValue(new Result.Success<>(foods));
+                isLoadingLiveData.postValue(false);
+            }
+
+            @Override
+            public void onDataNotAvailable() {
+                foodsLiveData.postValue(new Result.Error<>(new Exception("No data available")));
+                isLoadingLiveData.postValue(false);
             }
 
             @Override
             public void onFailure(Exception exception) {
-                setIsLoading(false);
+                foodsLiveData.postValue(new Result.Error<>(exception));
+                isLoadingLiveData.postValue(false);
             }
         });
-        return foodLiveData;
     }
 
-    public MutableLiveData<Boolean> getIsLoadingLiveData() {
-        return isLoadingLiveData;
+    public void getCategories() {
+        isLoadingLiveData.setValue(true);
+        foodRepository.getCategories(new IFoodRepository.GetCategoriesCallback() {
+            @Override
+            public void onSuccess(List<MealDBCategoryResponse.Category> categories) {
+                categoriesLiveData.postValue(new Result.Success<>(categories));
+                isLoadingLiveData.postValue(false);
+            }
+
+            @Override
+            public void onFailure(Exception exception) {
+                categoriesLiveData.postValue(new Result.Error<>(exception));
+                isLoadingLiveData.postValue(false);
+            }
+        });
     }
 
     public MutableLiveData<Result<List<Food>>> getFoodsLiveData() {
         return foodsLiveData;
     }
 
-    public static class Factory implements ViewModelProvider.Factory {
-        private final IFoodRepository repository;
+    public MutableLiveData<Result<List<MealDBCategoryResponse.Category>>> getCategoriesLiveData() {
+        return categoriesLiveData;
+    }
 
-        public Factory(IFoodRepository repository) {
-            this.repository = repository;
+    public MutableLiveData<Boolean> getIsLoadingLiveData() {
+        return isLoadingLiveData;
+    }
+
+    public static class Factory implements ViewModelProvider.Factory {
+        private final IFoodRepository foodRepository;
+
+        public Factory(IFoodRepository foodRepository) {
+            this.foodRepository = foodRepository;
         }
 
-        @SuppressWarnings("unchecked")
         @NonNull
         @Override
         public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-            if (modelClass.isAssignableFrom(FoodViewModel.class)) {
-                return (T) new FoodViewModel(repository);
-            }
-            throw new IllegalArgumentException("Unknown ViewModel class");
+            return (T) new FoodViewModel(foodRepository);
         }
     }
 }

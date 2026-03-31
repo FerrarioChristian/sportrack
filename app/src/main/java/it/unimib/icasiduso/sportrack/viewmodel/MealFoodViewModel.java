@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import it.unimib.icasiduso.sportrack.data.database.MealFoodWithFood;
@@ -12,16 +13,20 @@ import it.unimib.icasiduso.sportrack.data.repository.food.IMealFoodRepository;
 import it.unimib.icasiduso.sportrack.model.food.MealFood;
 
 public class MealFoodViewModel extends ViewModel {
-    private final MutableLiveData<Boolean> isLoadingLiveData = new MutableLiveData<>();
-    private final MutableLiveData<List<MealFoodWithFood>> mealFoodsLiveData = new MutableLiveData<>();
     private final IMealFoodRepository mealFoodRepository;
+    private final MutableLiveData<List<MealFoodWithFood>> mealFoodsLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isLoadingLiveData = new MutableLiveData<>();
+    private String currentUserId;
+    private long currentMealPlanId;
 
     public MealFoodViewModel(IMealFoodRepository mealFoodRepository) {
         this.mealFoodRepository = mealFoodRepository;
     }
 
     public MutableLiveData<List<MealFoodWithFood>> getMealFoods(String userId, long mealPlanId) {
-        isLoadingLiveData.postValue(true);
+        this.currentUserId = userId;
+        this.currentMealPlanId = mealPlanId;
+        isLoadingLiveData.setValue(true);
         mealFoodRepository.getMealFoods(userId, mealPlanId, new IMealFoodRepository.GetMealFoodsCallback() {
             @Override
             public void onMealFoodsLoaded(List<MealFoodWithFood> mealFoods) {
@@ -31,6 +36,7 @@ public class MealFoodViewModel extends ViewModel {
 
             @Override
             public void onDataNotAvailable() {
+                mealFoodsLiveData.postValue(new ArrayList<>());
                 isLoadingLiveData.postValue(false);
             }
         });
@@ -41,6 +47,9 @@ public class MealFoodViewModel extends ViewModel {
         mealFoodRepository.newMealFood(mealFood, new IMealFoodRepository.SaveMealFoodCallback() {
             @Override
             public void onSuccess() {
+                if (currentUserId != null) {
+                    getMealFoods(currentUserId, currentMealPlanId);
+                }
             }
 
             @Override
@@ -56,8 +65,7 @@ public class MealFoodViewModel extends ViewModel {
             mealFoodRepository.deleteMealFood(mealFood, new IMealFoodRepository.SaveMealFoodCallback() {
                 @Override
                 public void onSuccess() {
-                    currentList.remove(position);
-                    mealFoodsLiveData.postValue(currentList);
+                    getMealFoods(currentUserId, currentMealPlanId);
                 }
 
                 @Override
@@ -72,20 +80,16 @@ public class MealFoodViewModel extends ViewModel {
     }
 
     public static class Factory implements ViewModelProvider.Factory {
-        private final IMealFoodRepository repository;
+        private final IMealFoodRepository mealFoodRepository;
 
-        public Factory(IMealFoodRepository repository) {
-            this.repository = repository;
+        public Factory(IMealFoodRepository mealFoodRepository) {
+            this.mealFoodRepository = mealFoodRepository;
         }
 
-        @SuppressWarnings("unchecked")
         @NonNull
         @Override
         public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-            if (modelClass.isAssignableFrom(MealFoodViewModel.class)) {
-                return (T) new MealFoodViewModel(repository);
-            }
-            throw new IllegalArgumentException("Unknown ViewModel class");
+            return (T) new MealFoodViewModel(mealFoodRepository);
         }
     }
 }

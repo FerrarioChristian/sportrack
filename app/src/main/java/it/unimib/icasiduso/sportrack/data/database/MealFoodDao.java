@@ -17,6 +17,9 @@ public interface MealFoodDao {
     List<MealFood> getAllByMealPlan(String userId, long mealPlanId);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    long insert(MealFood mealFood);
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertAll(MealFood... mealFoods);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -26,6 +29,6 @@ public interface MealFoodDao {
     void delete(MealFood mealFood);
 
     @Transaction
-    @Query("SELECT * FROM mealfood")
-    List<MealFoodWithFood> getMealFoodWithFood();
+    @Query("SELECT * FROM mealfood WHERE userId = :userId AND mealPlanId = :mealPlanId")
+    List<MealFoodWithFood> getMealFoodWithFood(String userId, long mealPlanId);
 }

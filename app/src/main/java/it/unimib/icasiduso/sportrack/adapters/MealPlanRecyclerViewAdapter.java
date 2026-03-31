@@ -3,6 +3,7 @@ package it.unimib.icasiduso.sportrack.adapters;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -53,11 +54,18 @@ public class MealPlanRecyclerViewAdapter extends RecyclerView.Adapter<MealPlanRe
     public class MealPlanViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private final TextView textViewName;
         private final TextView textViewDetails;
+        private final ImageView imageView;
 
         public MealPlanViewHolder(@NonNull View itemView) {
             super(itemView);
             textViewName = itemView.findViewById(R.id.textViewExerciseName);
             textViewDetails = itemView.findViewById(R.id.textViewExerciseDifficulty);
+            imageView = itemView.findViewById(R.id.imageViewIcon);
+
+            if (imageView != null) {
+                imageView.setImageResource(R.drawable.ic_baseline_restaurant_menu_24);
+            }
+
             itemView.setOnClickListener(this);
         }
 

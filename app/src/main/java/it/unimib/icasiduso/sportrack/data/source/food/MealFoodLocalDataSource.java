@@ -18,9 +18,7 @@ public class MealFoodLocalDataSource implements IMealFoodDataSource.Local {
     @Override
     public void getMealFoods(String userId, long mealPlanId, IMealFoodRepository.GetMealFoodsCallback callback) {
         ExerciseRoomDatabase.databaseWriteExecutor.execute(() -> {
-            List<MealFoodWithFood> mealFoods = mealFoodDao.getMealFoodWithFood();
-            // Filter by userId and mealPlanId manually or update DAO
-            // For simplicity in this step, let's assume DAO provides what's needed or we filter here
+            List<MealFoodWithFood> mealFoods = mealFoodDao.getMealFoodWithFood(userId, mealPlanId);
             callback.onMealFoodsLoaded(mealFoods);
         });
     }
@@ -28,8 +26,13 @@ public class MealFoodLocalDataSource implements IMealFoodDataSource.Local {
     @Override
     public void newMealFood(MealFood mealFood, IMealFoodRepository.SaveMealFoodCallback callback) {
         ExerciseRoomDatabase.databaseWriteExecutor.execute(() -> {
-            mealFoodDao.insertAll(mealFood);
-            callback.onSuccess();
+            try {
+                long id = mealFoodDao.insert(mealFood);
+                mealFood.setId(id);
+                callback.onSuccess();
+            } catch (Exception e) {
+                callback.onFailure(e.getMessage());
+            }
         });
     }
 
@@ -43,5 +46,8 @@ public class MealFoodLocalDataSource implements IMealFoodDataSource.Local {
 
     @Override
     public void updateMealFoods(List<MealFood> mealFoods) {
+        ExerciseRoomDatabase.databaseWriteExecutor.execute(() -> {
+            mealFoodDao.insertMealFoodList(mealFoods);
+        });
     }
 }

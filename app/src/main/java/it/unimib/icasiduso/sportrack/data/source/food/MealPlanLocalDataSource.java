@@ -45,6 +45,10 @@ public class MealPlanLocalDataSource implements IMealPlanDataSource.Local {
 
     @Override
     public void updateMealPlans(List<MealPlan> mealPlans) {
-        // Implementation for syncing with remote if needed
+        ExerciseRoomDatabase.databaseWriteExecutor.execute(() -> {
+            for (MealPlan mealPlan : mealPlans) {
+                mealPlanDao.insert(mealPlan);
+            }
+        });
     }
 }

@@ -8,9 +8,6 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.math.BigInteger;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -28,6 +25,17 @@ public class Food implements Parcelable {
     private String image;
 
     public Food() {
+    }
+
+    @Ignore
+    public Food(long id, String label, double calories, double protein, double fat, double carbs, String image) {
+        this.id = id;
+        this.label = label;
+        this.calories = calories;
+        this.protein = protein;
+        this.fat = fat;
+        this.carbs = carbs;
+        this.image = image;
     }
 
     @Ignore

@@ -10,6 +10,11 @@ public interface IMealFoodRepository {
         void onDataNotAvailable();
     }
 
+    interface GetMealFoodsRemoteCallback {
+        void onMealFoodsLoaded(List<MealFood> mealFoods);
+        void onDataNotAvailable();
+    }
+
     interface SaveMealFoodCallback {
         void onSuccess();
         void onFailure(String errorMessage);

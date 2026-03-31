@@ -76,8 +76,9 @@ public class WorkoutExerciseRecyclerViewAdapter extends RecyclerView.Adapter<Wor
         public void bind(WorkoutExercise workoutExercise) {
             exerciseViewModel.getExerciseById(workoutExercise.getExerciseId())
                     .observe(lifecycleOwner, exercise -> {
-                        //TODO Parsare nome esercizio
-                        exerciseName.setText(exercise.getName());
+                        if (exercise != null) {
+                            exerciseName.setText(exercise.getName());
+                        }
                     });
 
             exerciseSeries.setText(App.getRes()
@@ -94,4 +95,3 @@ public class WorkoutExerciseRecyclerViewAdapter extends RecyclerView.Adapter<Wor
 
     }
 }
-

@@ -77,10 +77,10 @@ public class FoodRecyclerViewAdapter extends RecyclerView.Adapter<FoodRecyclerVi
             if (food.getImage() != null && !food.getImage().isEmpty()) {
                 Glide.with(itemView.getContext())
                         .load(food.getImage())
-                        .placeholder(R.drawable.rounded_fitness_center_24)
+                        .placeholder(R.drawable.ic_baseline_restaurant_menu_24)
                         .into(imageViewFood);
             } else {
-                imageViewFood.setImageResource(R.drawable.rounded_fitness_center_24);
+                imageViewFood.setImageResource(R.drawable.ic_baseline_restaurant_menu_24);
             }
         }
 

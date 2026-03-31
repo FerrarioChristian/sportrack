@@ -14,9 +14,12 @@ import it.unimib.icasiduso.sportrack.App;
 import it.unimib.icasiduso.sportrack.model.exercise.Exercise;
 import it.unimib.icasiduso.sportrack.model.exercise.ExerciseCompleted;
 import it.unimib.icasiduso.sportrack.model.exercise.WorkoutExercise;
+import it.unimib.icasiduso.sportrack.model.food.Food;
+import it.unimib.icasiduso.sportrack.model.food.MealFood;
+import it.unimib.icasiduso.sportrack.model.food.MealPlan;
 import it.unimib.icasiduso.sportrack.model.schedule.Schedule;
 
-@Database(entities = {Exercise.class, WorkoutExercise.class, Schedule.class, ExerciseCompleted.class}, version = DATABASE_VERSION, exportSchema = false)
+@Database(entities = {Exercise.class, WorkoutExercise.class, Schedule.class, ExerciseCompleted.class, Food.class, MealFood.class, MealPlan.class}, version = DATABASE_VERSION, exportSchema = false)
 public abstract class ExerciseRoomDatabase extends RoomDatabase {
     private static final int NUMBER_OF_THREADS = Runtime.getRuntime().availableProcessors();
     public static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(
@@ -43,4 +46,10 @@ public abstract class ExerciseRoomDatabase extends RoomDatabase {
     public abstract ScheduleDao scheduleDao();
 
     public abstract ExerciseCompletedDao exerciseCompletedDao();
+
+    public abstract FoodDao foodDao();
+
+    public abstract MealFoodDao mealFoodDao();
+
+    public abstract MealPlanDao mealPlanDao();
 }

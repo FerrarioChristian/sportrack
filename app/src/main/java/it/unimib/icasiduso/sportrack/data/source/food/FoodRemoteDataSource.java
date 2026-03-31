@@ -8,26 +8,19 @@ import java.util.List;
 
 import it.unimib.icasiduso.sportrack.data.repository.food.IFoodRepository;
 import it.unimib.icasiduso.sportrack.data.service.FoodApiService;
-import it.unimib.icasiduso.sportrack.model.food.EdamamRecipeResponse;
 import it.unimib.icasiduso.sportrack.model.food.Food;
-import it.unimib.icasiduso.sportrack.model.food.PlanRequest;
-import it.unimib.icasiduso.sportrack.utils.ServiceLocator;
+import it.unimib.icasiduso.sportrack.model.food.MealDBResponse;
+import it.unimib.icasiduso.sportrack.model.food.MealDBCategoryResponse;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class FoodRemoteDataSource implements IFoodDataSource.Remote {
     private static final String TAG = "FoodRemote";
-    private final String appId;
-    private final String apiKey;
-    private final String edamamUser;
     private final FoodApiService foodApiService;
 
-    public FoodRemoteDataSource(String appId, String apiKey, String edamamUser) {
-        this.appId = appId;
-        this.apiKey = apiKey;
-        this.edamamUser = edamamUser;
-        this.foodApiService = ServiceLocator.getInstance().getFoodApiService();
+    public FoodRemoteDataSource(FoodApiService foodApiService) {
+        this.foodApiService = foodApiService;
     }
 
     @Override
@@ -37,59 +30,68 @@ public class FoodRemoteDataSource implements IFoodDataSource.Remote {
             return;
         }
 
-        Log.d(TAG, "Fetching via Meal Planner Selection (Hybrid) for: " + query);
+        Log.d(TAG, "Searching MealDB for: " + query);
         
-        PlanRequest request = new PlanRequest();
-        Call<EdamamRecipeResponse> call = foodApiService.getMealPlannerRecipes(appId, apiKey, query, edamamUser, request);
+        Call<MealDBResponse> call = foodApiService.searchFood(query);
+        executeFoodCall(call, callback);
+    }
 
-        call.enqueue(new Callback<EdamamRecipeResponse>() {
+    @Override
+    public void fetchCategories(IFoodRepository.GetCategoriesCallback callback) {
+        foodApiService.getCategories().enqueue(new Callback<MealDBCategoryResponse>() {
             @Override
-            public void onResponse(@NonNull Call<EdamamRecipeResponse> call, @NonNull Response<EdamamRecipeResponse> response) {
+            public void onResponse(@NonNull Call<MealDBCategoryResponse> call, @NonNull Response<MealDBCategoryResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    List<Food> foods = new ArrayList<>();
-                    if (response.body().getHits() != null) {
-                        for (EdamamRecipeResponse.Hit hit : response.body().getHits()) {
-                            EdamamRecipeResponse.RecipeData data = hit.getRecipe();
-                            if (data != null) {
-                                double protein = 0, fat = 0, carbs = 0;
-                                if (data.getTotalNutrients() != null) {
-                                    if (data.getTotalNutrients().getProtein() != null)
-                                        protein = data.getTotalNutrients().getProtein().getQuantity();
-                                    if (data.getTotalNutrients().getFat() != null)
-                                        fat = data.getTotalNutrients().getFat().getQuantity();
-                                    if (data.getTotalNutrients().getCarbs() != null)
-                                        carbs = data.getTotalNutrients().getCarbs().getQuantity();
-                                }
-
-                                foods.add(new Food(
-                                        data.getLabel(),
-                                        data.getCalories(),
-                                        protein,
-                                        fat,
-                                        carbs,
-                                        data.getImage()
-                                ));
-                            }
-                        }
-                    }
-                    Log.d(TAG, "Successfully fetched " + foods.size() + " foods from Meal Planner");
-                    callback.onSuccess(foods);
+                    callback.onSuccess(response.body().getCategories());
                 } else {
-                    Log.e(TAG, "API Error: " + response.code());
-                    try {
-                        if (response.errorBody() != null) {
-                            Log.e(TAG, "Error body: " + response.errorBody().string());
-                        }
-                    } catch (Exception e) {
-                        Log.e(TAG, "Error parsing error body", e);
-                    }
                     callback.onFailure(new Exception("API Error " + response.code()));
                 }
             }
 
             @Override
-            public void onFailure(@NonNull Call<EdamamRecipeResponse> call, @NonNull Throwable t) {
-                Log.e(TAG, "Network Failure: " + t.getMessage());
+            public void onFailure(@NonNull Call<MealDBCategoryResponse> call, @NonNull Throwable t) {
+                callback.onFailure(new Exception(t.getMessage()));
+            }
+        });
+    }
+
+    @Override
+    public void fetchFoodsByCategory(String category, IFoodRepository.GetFoodsCallback callback) {
+        Call<MealDBResponse> call = foodApiService.filterByCategory(category);
+        executeFoodCall(call, callback);
+    }
+
+    private void executeFoodCall(Call<MealDBResponse> call, IFoodRepository.GetFoodsCallback callback) {
+        call.enqueue(new Callback<MealDBResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<MealDBResponse> call, @NonNull Response<MealDBResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    List<Food> foods = new ArrayList<>();
+                    if (response.body().getMeals() != null) {
+                        for (MealDBResponse.Meal meal : response.body().getMeals()) {
+                            long id;
+                            try {
+                                id = Long.parseLong(meal.getIdMeal());
+                            } catch (NumberFormatException e) {
+                                id = meal.getStrMeal().hashCode();
+                            }
+                            
+                            foods.add(new Food(
+                                    id,
+                                    meal.getStrMeal(),
+                                    0, 0, 0, 0, // Placeholder macros
+                                    meal.getStrMealThumb()
+                            ));
+                        }
+                    }
+                    callback.onSuccess(foods);
+                } else {
+                    callback.onFailure(new Exception("API Error " + response.code()));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<MealDBResponse> call, @NonNull Throwable t) {
                 callback.onFailure(new Exception(t.getMessage()));
             }
         });
