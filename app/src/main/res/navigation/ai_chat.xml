@@ -1,14 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:tools="http://schemas.tools.com/tools"
     android:id="@+id/ai_chat"
-    app:startDestination="@id/aiChatFragment">
+    app:startDestination="@id/dietHistoryFragment">
+
+    <fragment
+        android:id="@+id/dietHistoryFragment"
+        android:name="it.unimib.icasiduso.sportrack.ui.ai.DietHistoryFragment"
+        android:label="@string/ai_diet_history_title"
+        tools:layout="@layout/fragment_diet_history">
+        <action
+            android:id="@+id/action_dietHistoryFragment_to_aiChatFragment"
+            app:destination="@id/aiChatFragment" />
+        <action
+            android:id="@+id/action_dietHistoryFragment_to_dietDetailFragment"
+            app:destination="@id/dietDetailFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/aiChatFragment"
         android:name="it.unimib.icasiduso.sportrack.ui.ai.AiChatFragment"
-        android:label="Piano IA"
+        android:label="@string/ai_diet_title"
         tools:layout="@layout/fragment_ai_chat" />
+
+    <fragment
+        android:id="@+id/dietDetailFragment"
+        android:name="it.unimib.icasiduso.sportrack.ui.ai.DietDetailFragment"
+        android:label="@string/ai_diet_detail_title"
+        tools:layout="@layout/fragment_diet_detail" />
 
 </navigation>

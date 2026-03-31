@@ -1,0 +1,89 @@
+package it.unimib.icasiduso.sportrack.viewmodel;
+
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.annotation.NonNull;
+
+import java.util.List;
+import it.unimib.icasiduso.sportrack.data.repository.diet.IDietRepository;
+import it.unimib.icasiduso.sportrack.data.source.diet.GeminiCallback;
+import it.unimib.icasiduso.sportrack.model.diet.DietPlan;
+import it.unimib.icasiduso.sportrack.utils.ValidationUtils;
+
+public class RequestViewModel extends ViewModel {
+    private final IDietRepository dietRepository;
+    public final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
+    public final MutableLiveData<List<DietPlan>> dietPlans = new MutableLiveData<>();
+    public final MutableLiveData<String> errorMessage = new MutableLiveData<>();
+
+    public RequestViewModel(IDietRepository repository) {
+        this.dietRepository = repository;
+    }
+
+    public void startGeneration(String goal, int kcal, List<String> allergies, GeminiCallback callback) {
+        if (!ValidationUtils.isValidCalories(kcal)) return;
+
+        isLoading.setValue(true);
+
+        dietRepository.getAiDietPlan(goal, kcal, allergies, new IDietRepository.GetDietPlanCallback() {
+            @Override
+            public void onProgress(String chunk) {
+                callback.onProgress(chunk);
+            }
+
+            @Override
+            public void onError(String message) {
+                isLoading.postValue(false);
+                callback.onError(message);
+            }
+
+            @Override
+            public void onComplete(String fullResult) {
+                isLoading.postValue(false);
+                callback.onComplete(fullResult);
+                callback.onComplete();
+            }
+        });
+    }
+
+    public void fetchDietPlans() {
+        isLoading.setValue(true);
+        dietRepository.getDietPlans(new IDietRepository.GetDietPlansCallback() {
+            @Override
+            public void onSuccess(List<DietPlan> plans) {
+                isLoading.postValue(false);
+                dietPlans.postValue(plans);
+            }
+
+            @Override
+            public void onFailure(String message) {
+                isLoading.postValue(false);
+                errorMessage.postValue(message);
+            }
+        });
+    }
+
+    public void deleteDietPlan(DietPlan dietPlan) {
+        dietRepository.deleteDietPlan(dietPlan);
+        fetchDietPlans(); // Refresh list
+    }
+
+    public static class Factory implements ViewModelProvider.Factory {
+        private final IDietRepository repository;
+
+        public Factory(IDietRepository repository) {
+            this.repository = repository;
+        }
+
+        @NonNull
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+            if (modelClass.isAssignableFrom(RequestViewModel.class)) {
+                return (T) new RequestViewModel(repository);
+            }
+            throw new IllegalArgumentException("Unknown ViewModel class");
+        }
+    }
+}
