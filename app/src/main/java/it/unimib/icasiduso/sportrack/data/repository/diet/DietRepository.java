@@ -1,11 +1,17 @@
 package it.unimib.icasiduso.sportrack.data.repository.diet;
 
 import android.util.Log;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.List;
+
 import it.unimib.icasiduso.sportrack.data.source.diet.GeminiCallback;
 import it.unimib.icasiduso.sportrack.data.source.diet.IDietDataSource;
 import it.unimib.icasiduso.sportrack.data.service.AiService;
 import it.unimib.icasiduso.sportrack.model.diet.DietPlan;
+import it.unimib.icasiduso.sportrack.utils.AiResponseValidator;
 
 public class DietRepository implements IDietRepository {
 
@@ -44,17 +50,41 @@ public class DietRepository implements IDietRepository {
 
             @Override
             public void onComplete(String fullResult) {
-                Log.d(TAG, "onComplete: Piano generato con successo. Salvo nel DB locale.");
+                Log.d(TAG, "onComplete: Piano ricevuto. Avvio validazione.");
 
-                DietPlan dietPlan = new DietPlan(
-                        goal,
-                        kcal,
-                        fullResult
-                );
+                try {
+                    // Define the expected schema for validation
+                    JSONObject schema = new JSONObject();
+                    schema.put("goal", "String");
+                    schema.put("calories", "Integer");
+                    schema.put("meals", "Array");
 
-                dietLocalDataSource.saveDietPlan(dietPlan);
+                    // Validate the AI response using the new utility
+                    AiResponseValidator.ValidationResult validationResult = 
+                            AiResponseValidator.validate(fullResult, schema);
 
-                callback.onComplete(fullResult);
+                    if (validationResult.isSuccess()) {
+                        Log.d(TAG, "onComplete: Validazione superata. Salvo nel DB locale.");
+                        
+                        String sanitizedJson = validationResult.getSanitizedData();
+                        
+                        DietPlan dietPlan = new DietPlan(
+                                goal,
+                                kcal,
+                                sanitizedJson
+                        );
+
+                        dietLocalDataSource.saveDietPlan(dietPlan);
+                        callback.onComplete(sanitizedJson);
+                    } else {
+                        Log.e(TAG, "onComplete: Validazione fallita -> " + validationResult.getMessage());
+                        callback.onError("Errore validazione AI: " + validationResult.getMessage());
+                    }
+
+                } catch (JSONException e) {
+                    Log.e(TAG, "onComplete: Errore nella configurazione dello schema", e);
+                    callback.onError("Errore interno di validazione.");
+                }
             }
         });
     }
@@ -66,7 +96,6 @@ public class DietRepository implements IDietRepository {
 
     @Override
     public void getDietPlanById(String id, GetDietPlanCallback callback) {
-        // Run on background thread because Room doesn't allow UI thread access
         new Thread(() -> {
             DietPlan plan = dietLocalDataSource.getDietPlanById(id);
             if (plan != null) {
