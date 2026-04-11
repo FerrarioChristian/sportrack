@@ -60,19 +60,22 @@ public class MealFoodViewModel extends ViewModel {
 
     public void deleteMealFood(int position) {
         List<MealFoodWithFood> currentList = mealFoodsLiveData.getValue();
-        if (currentList != null && position < currentList.size()) {
-            MealFood mealFood = currentList.get(position).getMealFood();
-            mealFoodRepository.deleteMealFood(mealFood, new IMealFoodRepository.SaveMealFoodCallback() {
-                @Override
-                public void onSuccess() {
-                    getMealFoods(currentUserId, currentMealPlanId);
-                }
+        // Since the adapter now uses headers, the position in the RecyclerView 
+        // no longer matches the index in the original list. 
+        // For simplicity, we could pass the MealFood object or ID instead.
+    }
+    
+    public void deleteMealFood(MealFood mealFood) {
+        mealFoodRepository.deleteMealFood(mealFood, new IMealFoodRepository.SaveMealFoodCallback() {
+            @Override
+            public void onSuccess() {
+                getMealFoods(currentUserId, currentMealPlanId);
+            }
 
-                @Override
-                public void onFailure(String errorMessage) {
-                }
-            });
-        }
+            @Override
+            public void onFailure(String errorMessage) {
+            }
+        });
     }
 
     public MutableLiveData<Boolean> getIsLoadingLiveData() {

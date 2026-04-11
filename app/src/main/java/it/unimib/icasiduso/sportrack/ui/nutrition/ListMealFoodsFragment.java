@@ -21,11 +21,12 @@ import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.adapters.MealFoodRecyclerViewAdapter;
 import it.unimib.icasiduso.sportrack.data.repository.food.IMealFoodRepository;
 import it.unimib.icasiduso.sportrack.databinding.FragmentListMealFoodsBinding;
+import it.unimib.icasiduso.sportrack.model.food.MealFood;
 import it.unimib.icasiduso.sportrack.utils.ServiceLocator;
 import it.unimib.icasiduso.sportrack.viewmodel.MealFoodViewModel;
 import it.xabaras.android.recyclerview.swipedecorator.RecyclerViewSwipeDecorator;
 
-public class ListMealFoodsFragment extends Fragment {
+public class ListMealFoodsFragment extends Fragment implements MealFoodRecyclerViewAdapter.OnDeleteClickListener {
 
     private MealFoodViewModel mealFoodViewModel;
     private MealFoodRecyclerViewAdapter mealFoodRecyclerViewAdapter;
@@ -40,18 +41,26 @@ public class ListMealFoodsFragment extends Fragment {
         @Override
         public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
             int position = viewHolder.getBindingAdapterPosition();
-            mealFoodViewModel.deleteMealFood(position);
-            mealFoodRecyclerViewAdapter.notifyItemRemoved(position);
+            if (mealFoodRecyclerViewAdapter.getItemViewType(position) == 1) { // TYPE_ITEM
+                MealFood mealFood = mealFoodRecyclerViewAdapter.getMealFoodAt(position);
+                if (mealFood != null) {
+                    mealFoodViewModel.deleteMealFood(mealFood);
+                }
+            } else {
+                mealFoodRecyclerViewAdapter.notifyItemChanged(position);
+            }
         }
 
         @Override
         public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState, boolean isCurrentlyActive) {
-            new RecyclerViewSwipeDecorator.Builder(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
-                    .addBackgroundColor(ContextCompat.getColor(requireActivity(), R.color.md_theme_errorContainer_mediumContrast))
-                    .addActionIcon(R.drawable.ic_baseline_delete_24)
-                    .setActionIconTint(ContextCompat.getColor(requireActivity(), R.color.md_theme_onErrorContainer))
-                    .create()
-                    .decorate();
+            if (viewHolder.getItemViewType() == 1) { // TYPE_ITEM
+                new RecyclerViewSwipeDecorator.Builder(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+                        .addBackgroundColor(ContextCompat.getColor(requireActivity(), R.color.md_theme_errorContainer_mediumContrast))
+                        .addActionIcon(R.drawable.ic_baseline_delete_24)
+                        .setActionIconTint(ContextCompat.getColor(requireActivity(), R.color.md_theme_onErrorContainer))
+                        .create()
+                        .decorate();
+            }
             super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
         }
     };
@@ -60,7 +69,7 @@ public class ListMealFoodsFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         IMealFoodRepository repository = ServiceLocator.getInstance().getMealFoodRepository();
-        mealFoodViewModel = new ViewModelProvider(requireActivity(), new MealFoodViewModel.Factory(repository)).get(MealFoodViewModel.class);
+        mealFoodViewModel = new ViewModelProvider(this, new MealFoodViewModel.Factory(repository)).get(MealFoodViewModel.class);
     }
 
     @Override
@@ -72,7 +81,7 @@ public class ListMealFoodsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        mealFoodRecyclerViewAdapter = new MealFoodRecyclerViewAdapter();
+        mealFoodRecyclerViewAdapter = new MealFoodRecyclerViewAdapter(this);
         binding.recyclerviewMealFoodList.setAdapter(mealFoodRecyclerViewAdapter);
 
         observeViewModel();
@@ -102,6 +111,11 @@ public class ListMealFoodsFragment extends Fragment {
         mealFoodViewModel.getIsLoadingLiveData().observe(getViewLifecycleOwner(), isLoading -> {
             binding.progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         });
+    }
+
+    @Override
+    public void onDeleteClick(MealFood mealFood) {
+        mealFoodViewModel.deleteMealFood(mealFood);
     }
 
     @Override
