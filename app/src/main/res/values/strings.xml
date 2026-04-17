@@ -106,4 +106,16 @@
     <string name="ai_waiting">Waiting for Gemini…</string>
     <string name="ai_error">Error: %1$s</string>
     <string name="ai_complete">\n\n-- PLAN COMPLETED --</string>
+    <string name="ai_diet_title">Customize your Diet</string>
+    <string name="ai_diet_goal_label">Your goal:</string>
+    <string name="ai_diet_calories_label">Desired daily calories: %1$d kcal</string>
+    <string name="ai_diet_allergies_label">Allergies or preferences:</string>
+    <string name="ai_diet_generate_btn">Generate Plan with AI</string>
+    <string name="ai_diet_gluten_free">Gluten Free</string>
+    <string name="ai_diet_lactose_free">Lactose Free</string>
+    <string name="ai_diet_vegan">Vegan</string>
+    <string name="ai_diet_history_title">My Diet Plans</string>
+    <string name="ai_diet_history_empty">No diet plans found. Generate your first one!</string>
+    <string name="ai_diet_detail_title">Diet Plan Detail</string>
+    <string name="delete_diet_confirm">Are you sure you want to delete this diet plan?</string>
 </resources>

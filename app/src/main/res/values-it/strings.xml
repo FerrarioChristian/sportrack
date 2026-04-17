@@ -101,4 +101,16 @@
     <string name="ai_waiting">In attesa di Gemini…</string>
     <string name="ai_error">Errore: %1$s</string>
     <string name="ai_complete">\n\n-- PIANO COMPLETATO --</string>
+    <string name="ai_diet_title">Personalizza la tua Dieta</string>
+    <string name="ai_diet_goal_label">Il tuo obiettivo:</string>
+    <string name="ai_diet_calories_label">Calorie giornaliere desiderate: %1$d kcal</string>
+    <string name="ai_diet_allergies_label">Allergies o preferenze:</string>
+    <string name="ai_diet_generate_btn">Genera Piano con AI</string>
+    <string name="ai_diet_gluten_free">Senza Glutine</string>
+    <string name="ai_diet_lactose_free">Senza Lattosio</string>
+    <string name="ai_diet_vegan">Vegano</string>
+    <string name="ai_diet_history_title">I Miei Piani Alimentari</string>
+    <string name="ai_diet_history_empty">Nessun piano trovato. Genera il tuo primo piano!</string>
+    <string name="ai_diet_detail_title">Dettaglio Piano Alimentare</string>
+    <string name="delete_diet_confirm">Sei sicuro di voler eliminare questo piano alimentare?</string>
 </resources>

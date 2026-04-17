@@ -29,7 +29,9 @@ public abstract class ExerciseRoomDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(App.getInstance(),
                             ExerciseRoomDatabase.class,
-                            EXERCISE_DATABASE_NAME).build();
+                            EXERCISE_DATABASE_NAME)
+                            .fallbackToDestructiveMigration()
+                            .build();
                 }
             }
         }
