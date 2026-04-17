@@ -97,6 +97,20 @@
     <string name="exercise_done_toast">Esercizi svolti:</string>
     <string name="password_changed">Password cambiata con successo</string>
 
+    <!-- Strings used for nutrition -->
+    <string name="nutrition">Nutrizione</string>
+    <string name="no_foods">NESSUN CIBO TROVATO</string>
+    <string name="no_meal_plans">NESSUN PIANO ALIMENTARE TROVATO</string>
+    <string name="meal_plan_name">Nome piano alimentare</string>
+    <string name="new_meal_plan">Aggiungi nuovo piano alimentare</string>
+    <string name="saved_meal_food">Il cibo è stato aggiunto al pasto</string>
+    <string name="select_day">Seleziona Giorno</string>
+    <string name="select_meal_type">Seleziona Tipo di Pasto</string>
+    <string name="breakfast">Colazione</string>
+    <string name="lunch">Pranzo</string>
+    <string name="dinner">Cena</string>
+    <string name="snack">Spuntino</string>
+
     <!-- Strings used for AI Chat -->
     <string name="ai_waiting">In attesa di Gemini…</string>
     <string name="ai_error">Errore: %1$s</string>

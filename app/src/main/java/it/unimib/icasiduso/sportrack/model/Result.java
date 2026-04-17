@@ -45,6 +45,11 @@ public abstract class Result<T> {
             this.exception = exception;
         }
 
+        public Error(Throwable exception) {
+            this.message = exception.getMessage();
+            this.exception = exception;
+        }
+
         public String getMessage() {
             return message;
         }

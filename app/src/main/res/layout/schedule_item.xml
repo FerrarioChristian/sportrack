@@ -19,6 +19,7 @@
         android:orientation="horizontal">
 
         <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/imageViewIcon"
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:layout_margin="8dp"

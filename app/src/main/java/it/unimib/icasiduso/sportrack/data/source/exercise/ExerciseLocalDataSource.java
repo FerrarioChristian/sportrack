@@ -44,8 +44,11 @@ public class ExerciseLocalDataSource implements IExerciseDataSource.Local {
             }
             exerciseDao.insertExerciseList(exercises);
 
-
-            callback.onSuccess(exerciseDao.getExercisesByMuscle(exercises.get(0).getMuscle()));
+            if (exercises.isEmpty()) {
+                callback.onDataNotAvailable();
+            } else {
+                callback.onSuccess(exerciseDao.getExercisesByMuscle(exercises.get(0).getMuscle()));
+            }
         });
     }
 }

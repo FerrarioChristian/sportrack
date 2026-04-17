@@ -14,13 +14,21 @@ public class ExerciseDeserializer implements JsonDeserializer<Exercise> {
     @Override
     public Exercise deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
         JsonObject jsonObject = json.getAsJsonObject();
-        String name = jsonObject.get("name").getAsString();
-        String type = jsonObject.get("type").getAsString();
-        String muscle = jsonObject.get("muscle").getAsString();
-        String equipment = jsonObject.get("equipment").getAsString();
-        String difficulty = jsonObject.get("difficulty").getAsString();
-        String instructions = jsonObject.get("instructions").getAsString();
+        
+        String name = getStringOrEmpty(jsonObject, "name");
+        String type = getStringOrEmpty(jsonObject, "type");
+        String muscle = getStringOrEmpty(jsonObject, "muscle");
+        String equipment = getStringOrEmpty(jsonObject, "equipment");
+        String difficulty = getStringOrEmpty(jsonObject, "difficulty");
+        String instructions = getStringOrEmpty(jsonObject, "instructions");
 
         return new Exercise(name, type, muscle, equipment, difficulty, instructions);
+    }
+
+    private String getStringOrEmpty(JsonObject jsonObject, String memberName) {
+        if (jsonObject.has(memberName) && !jsonObject.get(memberName).isJsonNull()) {
+            return jsonObject.get(memberName).getAsString();
+        }
+        return "";
     }
 }
