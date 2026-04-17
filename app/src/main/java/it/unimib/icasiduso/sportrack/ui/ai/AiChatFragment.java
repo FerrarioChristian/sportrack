@@ -1,0 +1,117 @@
+package it.unimib.icasiduso.sportrack.ui.ai;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.*;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.slider.Slider;
+import java.util.ArrayList;
+import java.util.List;
+import it.unimib.icasiduso.sportrack.R;
+import it.unimib.icasiduso.sportrack.data.repository.diet.IDietRepository;
+import it.unimib.icasiduso.sportrack.data.source.diet.GeminiCallback;
+import it.unimib.icasiduso.sportrack.utils.ServiceLocator;
+import it.unimib.icasiduso.sportrack.utils.ValidationUtils;
+import it.unimib.icasiduso.sportrack.viewmodel.RequestViewModel;
+public class AiChatFragment extends Fragment {
+
+    private RequestViewModel viewModel;
+    private Slider sliderCalories;
+    private TextView tvLabelCalories, tvResult;
+    private Button btnGenerate;
+    private FrameLayout loadingOverlay;
+    private Spinner spinnerGoal;
+    private ChipGroup chipGroupAllergies;
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle s) {
+        return inflater.inflate(R.layout.fragment_ai_chat, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        
+        IDietRepository repository = ServiceLocator.getInstance().getDietRepository();
+        viewModel = new ViewModelProvider(this, new RequestViewModel.Factory(repository)).get(RequestViewModel.class);
+
+        // Binding
+        sliderCalories = view.findViewById(R.id.slider_calories);
+        tvLabelCalories = view.findViewById(R.id.label_calories);
+        tvResult = view.findViewById(R.id.tv_ai_result);
+        btnGenerate = view.findViewById(R.id.btn_generate_plan);
+        loadingOverlay = view.findViewById(R.id.loading_overlay);
+        spinnerGoal = view.findViewById(R.id.spinner_goal);
+        chipGroupAllergies = view.findViewById(R.id.chip_group_allergies);
+
+        // 1. Feedback Real-time
+        sliderCalories.addOnChangeListener((slider, value, fromUser) -> {
+            int kcal = (int) value;
+            tvLabelCalories.setText(getString(R.string.ai_diet_calories_label, kcal));
+
+            if (!ValidationUtils.isValidCalories(kcal)) {
+                btnGenerate.setEnabled(false);
+                tvLabelCalories.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
+            } else {
+                btnGenerate.setEnabled(true);
+                tvLabelCalories.setTextColor(getResources().getColor(android.R.color.black));
+            }
+        });
+
+        tvLabelCalories.setText(getString(R.string.ai_diet_calories_label, (int) sliderCalories.getValue()));
+
+        viewModel.isLoading.observe(getViewLifecycleOwner(), loading -> {
+            loadingOverlay.setVisibility(loading ? View.VISIBLE : View.GONE);
+            btnGenerate.setEnabled(!loading);
+        });
+
+        btnGenerate.setOnClickListener(v -> {
+            tvResult.setText("");
+            viewModel.startGeneration(
+                    spinnerGoal.getSelectedItem().toString(),
+                    (int) sliderCalories.getValue(),
+                    getSelectedAllergies(),
+                    new GeminiCallback() {
+                        @Override
+                        public void onProgress(String chunk) {
+                            if (getActivity() != null)
+                                getActivity().runOnUiThread(() -> tvResult.append(chunk));
+                        }
+                        @Override
+                        public void onError(String m) {
+                            if (getActivity() != null)
+                                getActivity().runOnUiThread(() -> 
+                                    Toast.makeText(getContext(), getString(R.string.ai_error, m), Toast.LENGTH_SHORT).show()
+                                );
+                        }
+
+                        @Override
+                        public void onComplete() {
+                            if (getActivity() != null)
+                                getActivity().runOnUiThread(() -> tvResult.append(getString(R.string.ai_complete)));
+                        }
+
+                        @Override
+                        public void onComplete(String fullResult) {
+                        }
+                    }
+            );
+        });
+    }
+
+    private List<String> getSelectedAllergies() {
+        List<String> list = new ArrayList<>();
+        for (int i = 0; i < chipGroupAllergies.getChildCount(); i++) {
+            Chip chip = (Chip) chipGroupAllergies.getChildAt(i);
+            if (chip.isChecked()) list.add(chip.getText().toString());
+        }
+        return list;
+    }
+}

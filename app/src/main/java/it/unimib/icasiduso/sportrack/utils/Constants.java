@@ -14,6 +14,7 @@ public class Constants {
     public static final String INVALID_CREDENTIALS_ERROR = "invalidCredentials";
     public static final String USER_COLLISION_ERROR = "userCollisionError";
     public static final String WEAK_PASSWORD_ERROR = "passwordIsWeak";
+    public static final String DIET_DATABASE_NAME = "diet_db";
 
     public static final String[] MUSCLES = new String[]{"abdominals", "biceps", "chest", "glutes"
             , "hamstrings", "lats", "quadriceps", "triceps", "middle_back", "lower_back"};

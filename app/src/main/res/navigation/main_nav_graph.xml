@@ -9,5 +9,6 @@
     <include app:graph="@navigation/schedule" />
     <include app:graph="@navigation/nutrition" />
     <include app:graph="@navigation/settings" />
+    <include app:graph="@navigation/ai_chat" />
 
 </navigation>

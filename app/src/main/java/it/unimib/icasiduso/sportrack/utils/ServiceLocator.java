@@ -12,6 +12,8 @@ import com.google.gson.GsonBuilder;
 import it.unimib.icasiduso.sportrack.App;
 import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.data.database.ExerciseRoomDatabase;
+import it.unimib.icasiduso.sportrack.data.repository.diet.DietRepository;
+import it.unimib.icasiduso.sportrack.data.repository.diet.IDietRepository;
 import it.unimib.icasiduso.sportrack.data.repository.exercise.ExerciseRepository;
 import it.unimib.icasiduso.sportrack.data.repository.exercise.IExerciseRepository;
 import it.unimib.icasiduso.sportrack.data.repository.food.FoodRepository;
@@ -28,6 +30,10 @@ import it.unimib.icasiduso.sportrack.data.repository.workout_exercise.IWorkoutEx
 import it.unimib.icasiduso.sportrack.data.repository.workout_exercise.WorkoutExercisesRepository;
 import it.unimib.icasiduso.sportrack.data.service.ExercisesApiService;
 import it.unimib.icasiduso.sportrack.data.service.FoodApiService;
+import it.unimib.icasiduso.sportrack.data.database.DietRoomDatabase;
+import it.unimib.icasiduso.sportrack.data.source.diet.DietRemoteDataSource;
+import it.unimib.icasiduso.sportrack.data.source.diet.GeminiManager;
+import it.unimib.icasiduso.sportrack.data.source.diet.IDietDataSource;
 import it.unimib.icasiduso.sportrack.data.source.exercise.ExerciseLocalDataSource;
 import it.unimib.icasiduso.sportrack.data.source.exercise.ExerciseRemoteDataSource;
 import it.unimib.icasiduso.sportrack.data.source.exercise.IExerciseDataSource;
@@ -52,7 +58,7 @@ import it.unimib.icasiduso.sportrack.data.source.workout_exercise.WorkoutExercis
 import it.unimib.icasiduso.sportrack.model.exercise.Exercise;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
-
+import it.unimib.icasiduso.sportrack.data.source.diet.DietLocalDataSource;
 public class ServiceLocator {
     private static volatile ServiceLocator INSTANCE = null;
 
@@ -88,6 +94,10 @@ public class ServiceLocator {
 
     public ExerciseRoomDatabase getExerciseDatabase() {
         return ExerciseRoomDatabase.getDatabase();
+    }
+
+    public DietRoomDatabase getDietDatabase() {
+        return DietRoomDatabase.getDatabase();
     }
 
     public DatabaseReference getUserReference() {
@@ -136,6 +146,7 @@ public class ServiceLocator {
         return new ScheduleRepository(scheduleLocalDataSource, scheduleRemoteDataSource);
     }
 
+<<<<<<< app/src/main/java/it/unimib/icasiduso/sportrack/utils/ServiceLocator.java
     public IFoodRepository getFoodRepository() {
         IFoodDataSource.Local foodLocalDataSource = new FoodLocalDataSource(getExerciseDatabase());
         IFoodDataSource.Remote foodRemoteDataSource = new FoodRemoteDataSource(getFoodApiService());
@@ -157,4 +168,19 @@ public class ServiceLocator {
         return new MealFoodRepository(mealFoodLocalDataSource, mealFoodRemoteDataSource, getFoodRepository());
     }
 
+=======
+
+    public GeminiManager getGeminiManager() {
+        return new GeminiManager();
+    }
+
+    public IDietRepository getDietRepository() {
+
+        IDietDataSource.Local dietLocalDataSource = new DietLocalDataSource(getDietDatabase());
+
+        IDietDataSource.Remote dietRemoteDataSource = new DietRemoteDataSource(getGeminiManager());
+
+        return new DietRepository(dietLocalDataSource, dietRemoteDataSource);
+    }
+>>>>>>> app/src/main/java/it/unimib/icasiduso/sportrack/utils/ServiceLocator.java
 }
