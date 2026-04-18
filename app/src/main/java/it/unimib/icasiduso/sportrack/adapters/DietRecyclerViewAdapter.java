@@ -52,6 +52,7 @@ public class DietRecyclerViewAdapter extends RecyclerView.Adapter<DietRecyclerVi
     public interface OnItemClickListener {
         void onDietClick(DietPlan dietPlan);
         void onDeleteDietClick(DietPlan dietPlan);
+        void onAddToFoodClick(DietPlan dietPlan);
     }
 
     public class DietViewHolder extends RecyclerView.ViewHolder {
@@ -59,6 +60,7 @@ public class DietRecyclerViewAdapter extends RecyclerView.Adapter<DietRecyclerVi
         private final TextView textViewDietCalories;
         private final TextView textViewDietDate;
         private final ImageButton btnDelete;
+        private final ImageButton btnAddToFood;
 
         public DietViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -66,6 +68,7 @@ public class DietRecyclerViewAdapter extends RecyclerView.Adapter<DietRecyclerVi
             textViewDietCalories = itemView.findViewById(R.id.textViewDietCalories);
             textViewDietDate = itemView.findViewById(R.id.textViewDietDate);
             btnDelete = itemView.findViewById(R.id.btn_delete_diet);
+            btnAddToFood = itemView.findViewById(R.id.btn_add_to_food);
         }
 
         public void bind(DietPlan dietPlan) {
@@ -82,6 +85,7 @@ public class DietRecyclerViewAdapter extends RecyclerView.Adapter<DietRecyclerVi
 
             itemView.setOnClickListener(v -> onItemClickListener.onDietClick(dietPlan));
             btnDelete.setOnClickListener(v -> onItemClickListener.onDeleteDietClick(dietPlan));
+            btnAddToFood.setOnClickListener(v -> onItemClickListener.onAddToFoodClick(dietPlan));
         }
     }
 }

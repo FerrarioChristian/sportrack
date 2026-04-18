@@ -3,6 +3,7 @@ package it.unimib.icasiduso.sportrack.adapters;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -158,6 +159,7 @@ public class MealFoodRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerVi
         private final TextView textViewDetails;
         private final TextView textViewMacros;
         private final ImageView imageView;
+        private final ImageButton btnDelete;
 
         public MealFoodViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -165,6 +167,7 @@ public class MealFoodRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerVi
             textViewDetails = itemView.findViewById(R.id.textViewFoodCalories);
             textViewMacros = itemView.findViewById(R.id.textViewFoodMacros);
             imageView = itemView.findViewById(R.id.imageViewFood);
+            btnDelete = itemView.findViewById(R.id.btnDeleteFood);
         }
 
         public void bind(MealFoodWithFood item) {
@@ -184,6 +187,13 @@ public class MealFoodRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerVi
                 } else {
                     imageView.setImageResource(R.drawable.ic_baseline_restaurant_menu_24);
                 }
+            }
+
+            if (onDeleteClickListener != null) {
+                btnDelete.setVisibility(View.VISIBLE);
+                btnDelete.setOnClickListener(v -> onDeleteClickListener.onDeleteClick(item.getMealFood()));
+            } else {
+                btnDelete.setVisibility(View.GONE);
             }
         }
     }

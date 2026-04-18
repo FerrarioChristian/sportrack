@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -81,5 +82,11 @@ public class DietHistoryFragment extends Fragment implements DietRecyclerViewAda
     @Override
     public void onDeleteDietClick(DietPlan dietPlan) {
         viewModel.deleteDietPlan(dietPlan);
+    }
+
+    @Override
+    public void onAddToFoodClick(DietPlan dietPlan) {
+        ServiceLocator.getInstance().getDietRepository().loadIntoFoodSystem(dietPlan.getSerializedPlan());
+        Toast.makeText(getContext(), "Diet added to Nutrition section!", Toast.LENGTH_SHORT).show();
     }
 }

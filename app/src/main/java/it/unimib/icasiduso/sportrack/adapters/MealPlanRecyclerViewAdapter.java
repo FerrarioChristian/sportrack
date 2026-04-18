@@ -3,6 +3,7 @@ package it.unimib.icasiduso.sportrack.adapters;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -49,18 +50,21 @@ public class MealPlanRecyclerViewAdapter extends RecyclerView.Adapter<MealPlanRe
 
     public interface OnItemClickListener {
         void onMealPlanClick(MealPlan mealPlan);
+        default void onDeleteMealPlanClick(MealPlan mealPlan) {}
     }
 
     public class MealPlanViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private final TextView textViewName;
         private final TextView textViewDetails;
         private final ImageView imageView;
+        private final ImageButton btnDelete;
 
         public MealPlanViewHolder(@NonNull View itemView) {
             super(itemView);
             textViewName = itemView.findViewById(R.id.textViewExerciseName);
             textViewDetails = itemView.findViewById(R.id.textViewExerciseDifficulty);
             imageView = itemView.findViewById(R.id.imageViewIcon);
+            btnDelete = itemView.findViewById(R.id.btnDeleteMealPlan);
 
             if (imageView != null) {
                 imageView.setImageResource(R.drawable.ic_baseline_restaurant_menu_24);
@@ -72,6 +76,10 @@ public class MealPlanRecyclerViewAdapter extends RecyclerView.Adapter<MealPlanRe
         public void bind(MealPlan mealPlan) {
             textViewName.setText(mealPlan.getName());
             textViewDetails.setVisibility(View.GONE);
+            
+            if (btnDelete != null) {
+                btnDelete.setOnClickListener(v -> onItemClickListener.onDeleteMealPlanClick(mealPlan));
+            }
         }
 
         @Override

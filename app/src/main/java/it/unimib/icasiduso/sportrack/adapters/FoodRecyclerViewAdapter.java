@@ -3,6 +3,7 @@ package it.unimib.icasiduso.sportrack.adapters;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -51,6 +52,7 @@ public class FoodRecyclerViewAdapter extends RecyclerView.Adapter<FoodRecyclerVi
 
     public interface OnItemClickListener {
         void onFoodClick(Food food);
+        default void onDeleteFoodClick(Food food) {}
     }
 
     public class FoodViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
@@ -58,6 +60,7 @@ public class FoodRecyclerViewAdapter extends RecyclerView.Adapter<FoodRecyclerVi
         private final TextView textViewFoodCalories;
         private final TextView textViewFoodMacros;
         private final ImageView imageViewFood;
+        private final ImageButton btnDelete;
 
         public FoodViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -65,6 +68,7 @@ public class FoodRecyclerViewAdapter extends RecyclerView.Adapter<FoodRecyclerVi
             textViewFoodCalories = itemView.findViewById(R.id.textViewFoodCalories);
             textViewFoodMacros = itemView.findViewById(R.id.textViewFoodMacros);
             imageViewFood = itemView.findViewById(R.id.imageViewFood);
+            btnDelete = itemView.findViewById(R.id.btnDeleteFood);
             itemView.setOnClickListener(this);
         }
 
@@ -82,6 +86,8 @@ public class FoodRecyclerViewAdapter extends RecyclerView.Adapter<FoodRecyclerVi
             } else {
                 imageViewFood.setImageResource(R.drawable.ic_baseline_restaurant_menu_24);
             }
+
+            btnDelete.setOnClickListener(v -> onItemClickListener.onDeleteFoodClick(food));
         }
 
         @Override

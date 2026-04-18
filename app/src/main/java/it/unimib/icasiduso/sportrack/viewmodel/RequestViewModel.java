@@ -44,6 +44,11 @@ public class RequestViewModel extends ViewModel {
                 callback.onComplete(fullResult);
                 callback.onComplete();
             }
+
+            @Override
+            public void onSuccess(DietPlan dietPlan) {
+                // If needed, handle the DietPlan object here
+            }
         });
     }
 
