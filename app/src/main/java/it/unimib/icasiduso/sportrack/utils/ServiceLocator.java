@@ -146,7 +146,6 @@ public class ServiceLocator {
         return new ScheduleRepository(scheduleLocalDataSource, scheduleRemoteDataSource);
     }
 
-<<<<<<< app/src/main/java/it/unimib/icasiduso/sportrack/utils/ServiceLocator.java
     public IFoodRepository getFoodRepository() {
         IFoodDataSource.Local foodLocalDataSource = new FoodLocalDataSource(getExerciseDatabase());
         IFoodDataSource.Remote foodRemoteDataSource = new FoodRemoteDataSource(getFoodApiService());
@@ -168,8 +167,6 @@ public class ServiceLocator {
         return new MealFoodRepository(mealFoodLocalDataSource, mealFoodRemoteDataSource, getFoodRepository());
     }
 
-=======
-
     public GeminiManager getGeminiManager() {
         return new GeminiManager();
     }
@@ -182,5 +179,4 @@ public class ServiceLocator {
 
         return new DietRepository(dietLocalDataSource, dietRemoteDataSource);
     }
->>>>>>> app/src/main/java/it/unimib/icasiduso/sportrack/utils/ServiceLocator.java
 }
