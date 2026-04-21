@@ -35,7 +35,7 @@
             android:textColor="@color/md_theme_onSurface"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@+id/btn_delete_diet"
+            app:layout_constraintEnd_toStartOf="@+id/btn_add_to_food"
             app:layout_constraintStart_toEndOf="@+id/imageViewDiet"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -46,7 +46,7 @@
             android:layout_marginTop="2dp"
             android:textColor="@color/md_theme_onSurfaceVariant"
             android:textSize="14sp"
-            app:layout_constraintEnd_toStartOf="@+id/btn_delete_diet"
+            app:layout_constraintEnd_toStartOf="@+id/btn_add_to_food"
             app:layout_constraintStart_toStartOf="@+id/textViewDietGoal"
             app:layout_constraintTop_toBottomOf="@+id/textViewDietGoal" />
 
@@ -57,20 +57,33 @@
             android:layout_marginTop="2dp"
             android:textColor="@color/md_theme_onSurfaceVariant"
             android:textSize="14sp"
-            app:layout_constraintEnd_toStartOf="@+id/btn_delete_diet"
+            app:layout_constraintEnd_toStartOf="@+id/btn_add_to_food"
             app:layout_constraintStart_toStartOf="@+id/textViewDietGoal"
             app:layout_constraintTop_toBottomOf="@+id/textViewDietDate" />
+
+        <ImageButton
+            android:id="@+id/btn_add_to_food"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Add to Food System"
+            android:src="@drawable/ic_baseline_restaurant_menu_24"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/btn_delete_diet"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/md_theme_primary" />
 
         <ImageButton
             android:id="@+id/btn_delete_diet"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cancel"
+            android:contentDescription="@string/delete"
             android:src="@android:drawable/ic_menu_delete"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/md_theme_error" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

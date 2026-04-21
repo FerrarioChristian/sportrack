@@ -138,6 +138,18 @@ public class MealPlanFragment extends Fragment implements MealPlanRecyclerViewAd
     }
 
     @Override
+    public void onDeleteMealPlanClick(MealPlan mealPlan) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.delete)
+                .setMessage(getString(R.string.ai_diet_delete_confirmation, mealPlan.getName()))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    mealPlanViewModel.deleteMealPlan(mealPlan);
+                })
+                .show();
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;

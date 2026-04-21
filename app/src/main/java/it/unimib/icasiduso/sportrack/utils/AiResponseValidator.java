@@ -39,7 +39,7 @@ public class AiResponseValidator {
     /**
      * Validates and sanitizes the raw AI string.
      * @param rawResponse The raw string from Gemini/LLM.
-     * @param schema A JSONObject representing expected keys and their types (e.g. {"calories": "Integer"})
+     * @param schema A JSONObject representing expected keys and their types/nested structures.
      */
     public static ValidationResult validate(String rawResponse, JSONObject schema) {
         try {
@@ -55,28 +55,62 @@ public class AiResponseValidator {
 
             JSONObject jsonObject = new JSONObject(extractedJson);
 
-            Iterator<String> keys = schema.keys();
-            while (keys.hasNext()) {
-                String key = keys.next();
-                String expectedType = schema.getString(key);
-
-                if (!jsonObject.has(key)) {
-                    return new ValidationResult(false, "Missing Key: " + key, null);
-                }
-
-                if (!checkType(jsonObject, key, expectedType)) {
-                    return new ValidationResult(false, "Type Mismatch for '" + key + "': Expected " + expectedType, null);
-                }
+            String errorMessage = validateRecursive(jsonObject, schema);
+            if (errorMessage != null) {
+                return new ValidationResult(false, errorMessage, null);
             }
 
             String sanitized = jsonObject.toString();
-            
             return new ValidationResult(true, "Validation Passed", sanitized);
 
         } catch (JSONException e) {
             Log.e(TAG, "Validation error: " + e.getMessage());
             return new ValidationResult(false, "Invalid JSON format: " + e.getMessage(), null);
         }
+    }
+
+    private static String validateRecursive(JSONObject obj, JSONObject schema) throws JSONException {
+        Iterator<String> keys = schema.keys();
+        while (keys.hasNext()) {
+            String key = keys.next();
+
+            if (!obj.has(key)) {
+                return "Missing Key: " + key;
+            }
+
+            Object expected = schema.get(key);
+            if (expected instanceof String) {
+                if (!checkType(obj, key, (String) expected)) {
+                    return "Type Mismatch for '" + key + "': Expected " + expected;
+                }
+            } else if (expected instanceof JSONObject) {
+                JSONObject nestedObj = obj.optJSONObject(key);
+                if (nestedObj == null) return "Key '" + key + "' should be an Object";
+                String nestedError = validateRecursive(nestedObj, (JSONObject) expected);
+                if (nestedError != null) return nestedError;
+            } else if (expected instanceof JSONArray) {
+                JSONArray nestedArray = obj.optJSONArray(key);
+                if (nestedArray == null) return "Key '" + key + "' should be an Array";
+                
+                JSONArray arraySchema = (JSONArray) expected;
+                if (arraySchema.length() > 0) {
+                    Object itemSchema = arraySchema.get(0);
+                    for (int i = 0; i < nestedArray.length(); i++) {
+                        if (itemSchema instanceof JSONObject) {
+                            JSONObject item = nestedArray.optJSONObject(i);
+                            if (item == null) return "Array '" + key + "' item at " + i + " should be an Object";
+                            String itemError = validateRecursive(item, (JSONObject) itemSchema);
+                            if (itemError != null) return itemError + " (in array '" + key + "' at index " + i + ")";
+                        } else if (itemSchema instanceof String) {
+                            if (!checkType(nestedArray, i, (String) itemSchema)) {
+                                return "Type Mismatch in array '" + key + "' at " + i + ": Expected " + itemSchema;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private static String extractJson(String input) {
@@ -99,16 +133,29 @@ public class AiResponseValidator {
     }
 
     private static boolean checkType(JSONObject obj, String key, String type) throws JSONException {
+        Object val = obj.opt(key);
+        return checkValueType(val, type);
+    }
+
+    private static boolean checkType(JSONArray array, int index, String type) {
+        Object val = array.opt(index);
+        return checkValueType(val, type);
+    }
+
+    private static boolean checkValueType(Object val, String type) {
         switch (type) {
             case "Integer":
-                return obj.opt(key) instanceof Integer || (obj.opt(key) instanceof String && isInteger(obj.getString(key)));
+                return val instanceof Integer || val instanceof Long || (val instanceof String && isInteger((String) val));
+            case "Double":
+            case "Number":
+                return val instanceof Number || (val instanceof String && isDouble((String) val));
             case "String":
-                return obj.opt(key) instanceof String;
+                return val instanceof String;
             case "List":
             case "Array":
-                return obj.opt(key) instanceof JSONArray;
+                return val instanceof JSONArray;
             case "Boolean":
-                return obj.opt(key) instanceof Boolean;
+                return val instanceof Boolean;
             default:
                 return true;
         }
@@ -116,7 +163,16 @@ public class AiResponseValidator {
 
     private static boolean isInteger(String s) {
         try {
-            Integer.parseInt(s);
+            Long.parseLong(s);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private static boolean isDouble(String s) {
+        try {
+            Double.parseDouble(s);
             return true;
         } catch (NumberFormatException e) {
             return false;

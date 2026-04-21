@@ -58,18 +58,23 @@ public class MealPlanViewModel extends ViewModel {
         List<MealPlan> currentList = mealPlansLiveData.getValue();
         if (currentList != null && position < currentList.size()) {
             MealPlan mealPlan = currentList.get(position);
-            mealPlanRepository.deleteMealPlan(mealPlan, new IMealPlanRepository.SaveMealPlanCallback() {
-                @Override
-                public void onSuccess() {
-                    currentList.remove(position);
-                    mealPlansLiveData.postValue(currentList);
-                }
-
-                @Override
-                public void onFailure(String errorMessage) {
-                }
-            });
+            deleteMealPlan(mealPlan);
         }
+    }
+
+    public void deleteMealPlan(MealPlan mealPlan) {
+        mealPlanRepository.deleteMealPlan(mealPlan, new IMealPlanRepository.SaveMealPlanCallback() {
+            @Override
+            public void onSuccess() {
+                if (currentUserId != null) {
+                    getMealPlans(currentUserId);
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+            }
+        });
     }
 
     public MutableLiveData<Boolean> getIsLoadingLiveData() {

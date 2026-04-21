@@ -2,16 +2,27 @@ package it.unimib.icasiduso.sportrack.data.repository.diet;
 
 import android.util.Log;
 
+import com.google.firebase.auth.FirebaseAuth;
+
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Collections;
 import java.util.List;
 
+import it.unimib.icasiduso.sportrack.data.repository.food.IFoodRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.IMealFoodRepository;
+import it.unimib.icasiduso.sportrack.data.repository.food.IMealPlanRepository;
 import it.unimib.icasiduso.sportrack.data.source.diet.GeminiCallback;
 import it.unimib.icasiduso.sportrack.data.source.diet.IDietDataSource;
 import it.unimib.icasiduso.sportrack.data.service.AiService;
 import it.unimib.icasiduso.sportrack.model.diet.DietPlan;
+import it.unimib.icasiduso.sportrack.model.food.Food;
+import it.unimib.icasiduso.sportrack.model.food.MealFood;
+import it.unimib.icasiduso.sportrack.model.food.MealPlan;
 import it.unimib.icasiduso.sportrack.utils.AiResponseValidator;
+import it.unimib.icasiduso.sportrack.utils.ServiceLocator;
 
 public class DietRepository implements IDietRepository {
 
@@ -53,31 +64,49 @@ public class DietRepository implements IDietRepository {
                 Log.d(TAG, "onComplete: Piano ricevuto. Avvio validazione.");
 
                 try {
-                    // Define the expected schema for validation
                     JSONObject schema = new JSONObject();
                     schema.put("goal", "String");
-                    schema.put("calories", "Integer");
-                    schema.put("meals", "Array");
+                    schema.put("daily_calories", "Integer");
+                    
+                    JSONArray daysArraySchema = new JSONArray();
+                    JSONObject daySchema = new JSONObject();
+                    daySchema.put("day", "String");
+                    
+                    JSONArray mealsArraySchema = new JSONArray();
+                    JSONObject mealSchema = new JSONObject();
+                    mealSchema.put("type", "String");
+                    
+                    JSONArray foodsArraySchema = new JSONArray();
+                    JSONObject foodSchema = new JSONObject();
+                    foodSchema.put("label", "String");
+                    foodSchema.put("calories", "Number");
+                    foodSchema.put("protein", "Number");
+                    foodSchema.put("fat", "Number");
+                    foodSchema.put("carbs", "Number");
+                    
+                    foodsArraySchema.put(foodSchema);
+                    mealSchema.put("foods", foodsArraySchema);
+                    mealsArraySchema.put(mealSchema);
+                    
+                    daySchema.put("meals", mealsArraySchema);
+                    daysArraySchema.put(daySchema);
+                    
+                    schema.put("days", daysArraySchema);
 
-                    // Validate the AI response using the new utility
                     AiResponseValidator.ValidationResult validationResult = 
                             AiResponseValidator.validate(fullResult, schema);
 
                     if (validationResult.isSuccess()) {
-                        Log.d(TAG, "onComplete: Validazione superata. Salvo nel DB locale.");
-                        
                         String sanitizedJson = validationResult.getSanitizedData();
                         
-                        DietPlan dietPlan = new DietPlan(
-                                goal,
-                                kcal,
-                                sanitizedJson
-                        );
-
+                        DietPlan dietPlan = new DietPlan(goal, kcal, sanitizedJson);
                         dietLocalDataSource.saveDietPlan(dietPlan);
+                        
+                        // Load into MealPlan and MealFood
+                        loadIntoFoodSystem(sanitizedJson);
+                        
                         callback.onComplete(sanitizedJson);
                     } else {
-                        Log.e(TAG, "onComplete: Validazione fallita -> " + validationResult.getMessage());
                         callback.onError("Errore validazione AI: " + validationResult.getMessage());
                     }
 
@@ -87,6 +116,81 @@ public class DietRepository implements IDietRepository {
                 }
             }
         });
+    }
+
+    @Override
+    public void loadIntoFoodSystem(String json) {
+        try {
+            JSONObject root = new JSONObject(json);
+            String userId = FirebaseAuth.getInstance().getUid();
+            if (userId == null) return;
+
+            IMealPlanRepository mealPlanRepo = ServiceLocator.getInstance().getMealPlanRepository();
+            IMealFoodRepository mealFoodRepo = ServiceLocator.getInstance().getMealFoodRepository();
+            IFoodRepository foodRepo = ServiceLocator.getInstance().getFoodRepository();
+
+            MealPlan newPlan = new MealPlan(userId, "AI Diet: " + root.getString("goal"));
+            
+            mealPlanRepo.newMealPlan(newPlan, new IMealPlanRepository.SaveMealPlanCallback() {
+                @Override
+                public void onSuccess() {
+                    // MealPlan saved, now process days and meals
+                    try {
+                        JSONArray days = root.getJSONArray("days");
+                        for (int i = 0; i < days.length(); i++) {
+                            JSONObject dayObj = days.getJSONObject(i);
+                            String dayName = dayObj.getString("day");
+                            JSONArray meals = dayObj.getJSONArray("meals");
+                            
+                            for (int j = 0; j < meals.length(); j++) {
+                                JSONObject mealObj = meals.getJSONObject(j);
+                                String mealType = mealObj.getString("type");
+                                JSONArray foods = mealObj.getJSONArray("foods");
+                                
+                                for (int k = 0; k < foods.length(); k++) {
+                                    JSONObject foodObj = foods.getJSONObject(k);
+                                    Food food = new Food(
+                                        foodObj.getString("label"),
+                                        foodObj.getDouble("calories"),
+                                        foodObj.getDouble("protein"),
+                                        foodObj.getDouble("fat"),
+                                        foodObj.getDouble("carbs"),
+                                        null
+                                    );
+                                    
+                                    // Save food to get ID if needed, then create MealFood
+                                    foodRepo.saveFoods(Collections.singletonList(food), new IFoodRepository.GetFoodsCallback() {
+                                        @Override
+                                        public void onSuccess(List<Food> foods) {
+                                            MealFood mealFood = new MealFood(
+                                                food.getId(),
+                                                newPlan.getId(),
+                                                userId,
+                                                dayName,
+                                                mealType
+                                            );
+                                            mealFoodRepo.newMealFood(mealFood, null);
+                                        }
+                                        @Override public void onDataNotAvailable() {}
+                                        @Override public void onFailure(Exception e) {}
+                                    });
+                                }
+                            }
+                        }
+                    } catch (JSONException e) {
+                        Log.e(TAG, "Error loading into food system", e);
+                    }
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    Log.e(TAG, "Failed to create MealPlan: " + errorMessage);
+                }
+            });
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error in loadIntoFoodSystem", e);
+        }
     }
 
     @Override

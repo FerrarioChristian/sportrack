@@ -167,6 +167,7 @@ public class ServiceLocator {
         return new MealFoodRepository(mealFoodLocalDataSource, mealFoodRemoteDataSource, getFoodRepository());
     }
 
+
     public GeminiManager getGeminiManager() {
         return new GeminiManager();
     }
