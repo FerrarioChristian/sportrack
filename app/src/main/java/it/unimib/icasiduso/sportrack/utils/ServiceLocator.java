@@ -59,12 +59,21 @@ import it.unimib.icasiduso.sportrack.model.exercise.Exercise;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import it.unimib.icasiduso.sportrack.data.source.diet.DietLocalDataSource;
+
+/**
+ * Registry for service objects (Repositories, Services, Databases).
+ * Implements the Service Locator pattern to provide centralized access to data layers.
+ */
 public class ServiceLocator {
     private static volatile ServiceLocator INSTANCE = null;
 
     private ServiceLocator() {
     }
 
+    /**
+     * Returns the singleton instance of ServiceLocator.
+     * @return The ServiceLocator instance.
+     */
     public static ServiceLocator getInstance() {
         if (INSTANCE == null) {
             synchronized (ServiceLocator.class) {
@@ -76,6 +85,10 @@ public class ServiceLocator {
         return INSTANCE;
     }
 
+    /**
+     * Creates and returns the Exercises API service.
+     * @return An instance of {@link ExercisesApiService}.
+     */
     public ExercisesApiService getExercisesApiService() {
         Retrofit retrofit = new Retrofit.Builder().baseUrl(Constants.API_BASE_URL)
                 .addConverterFactory(GsonConverterFactory.create(new GsonBuilder().registerTypeAdapter(
@@ -92,10 +105,18 @@ public class ServiceLocator {
         return retrofit.create(FoodApiService.class);
     }
 
+    /**
+     * Provides access to the Room database for exercises.
+     * @return The {@link ExerciseRoomDatabase} instance.
+     */
     public ExerciseRoomDatabase getExerciseDatabase() {
         return ExerciseRoomDatabase.getDatabase();
     }
 
+    /**
+     * Gets the Firebase Database reference for the current authenticated user.
+     * @return A {@link DatabaseReference} or null if the user is not logged in.
+     */
     public DietRoomDatabase getDietDatabase() {
         return DietRoomDatabase.getDatabase();
     }
@@ -109,6 +130,10 @@ public class ServiceLocator {
         }
     }
 
+    /**
+     * Returns the User Repository.
+     * @return An instance of {@link IUserRepository}.
+     */
     public IUserRepository getUserRepository() {
 
         IUserDataSource.Auth authDataSource = new AuthDataSource();
@@ -118,6 +143,10 @@ public class ServiceLocator {
 
     }
 
+    /**
+     * Returns the Exercises Repository.
+     * @return An instance of {@link IExerciseRepository}.
+     */
     public IExerciseRepository getExercisesRepository() {
         IExerciseDataSource.Local exerciseLocalDataSource;
         IExerciseDataSource.Remote exerciseRemoteDataSource;
@@ -129,6 +158,10 @@ public class ServiceLocator {
         return new ExerciseRepository(exerciseLocalDataSource, exerciseRemoteDataSource);
     }
 
+    /**
+     * Returns the Workout Exercises Repository.
+     * @return An instance of {@link IWorkoutExercisesRepository}.
+     */
     public IWorkoutExercisesRepository getWorkoutExercisesRepository() {
         IWorkoutExerciseDataSource.Local workoutExerciseLocalDataSource = new WorkoutExerciseLocalDataSource(
                 getExerciseDatabase());
@@ -138,6 +171,10 @@ public class ServiceLocator {
                 workoutExerciseRemoteDataSource);
     }
 
+    /**
+     * Returns the Schedule Repository.
+     * @return An instance of {@link IScheduleRepository}.
+     */
     public IScheduleRepository getScheduleRepository() {
         IScheduleDataSource.Local scheduleLocalDataSource = new ScheduleLocalDataSource(
                 getExerciseDatabase());

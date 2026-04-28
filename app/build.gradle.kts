@@ -4,6 +4,7 @@ plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
     id("androidx.navigation.safeargs")
+    id("org.jetbrains.dokka")
 }
 android {
     namespace = "it.unimib.icasiduso.sportrack"
@@ -41,14 +42,19 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         viewBinding = true
         dataBinding = true
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -85,7 +91,14 @@ dependencies {
     implementation("com.google.firebase:firebase-appcheck-debug")
 
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+
+    // Testing
     testImplementation("junit:junit:4.13.2")
+    testImplementation("androidx.test:core:1.7.0")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.mockito:mockito-core:5.11.0")
+    testImplementation("org.mockito:mockito-inline:5.2.0")
+
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 
@@ -99,4 +112,14 @@ dependencies {
 
 
     implementation("com.github.bumptech.glide:glide:4.16.0")
+}
+
+tasks.withType<org.jetbrains.dokka.gradle.DokkaTask>().configureEach {
+    dokkaSourceSets {
+        register("main") {
+            sourceRoots.from(file("src/main/java"))
+            moduleName.set("SporTrack API")
+            noAndroidSdkLink.set(false)
+        }
+    }
 }
