@@ -30,9 +30,10 @@ public class App extends Application {
         INSTANCE = this;
         res = getResources();
 
+        FirebaseApp.initializeApp(this);
+
         FirebaseDatabase.getInstance().setPersistenceEnabled(true);
 
-        FirebaseApp.initializeApp(this);
         FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
         firebaseAppCheck.installAppCheckProviderFactory(
                 DebugAppCheckProviderFactory.getInstance());

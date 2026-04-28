@@ -23,15 +23,15 @@ All evaluations are based on JSON response compatibility and data availability f
 
 ### **Edamam**
 
-- **Free Tier:** Developer plan allows for ~10 requests/min. Good for MVP.
-- **Scaling:** Commercial tiers start at **$149/month**. Costs increase with request volume.
-- **ROI:** High. The built-in nutrition extractor and recipe search engine reduce backend complexity significantly.
+- **Free Tier:** Developer plan allows for ~10 requests/min. Too restrictive for scaling and testing.
+- **Scaling:** Commercial tiers start at **$149/month**.
+- **ROI:** Low for early-stage development due to high entry costs and restrictive free tier limits.
 
 ### **TheMealDB**
 
 - **Free Tier:** Fully open for development.
 - **Scaling:** Production access for a flat **$3/month** (via Patreon).
-- **ROI:** Low for fitness. The lack of macros requires a second API to "calculate" the data, doubling the work.
+- **ROI:** High. Despite the lack of built-in macros, its accessibility and low cost make it the most viable option for bootstrapping the MVP.
 
 ### **Open Food Facts**
 
@@ -41,14 +41,14 @@ All evaluations are based on JSON response compatibility and data availability f
 
 ## 4. Technical Recommendation
 
-### **Primary Choice: Edamam**
+### **Primary Choice: TheMealDB**
 
-For a fitness app, **Edamam is the mandatory choice**.
+For this stage of the project, **TheMealDB is the primary choice**.
 
-- **Macro Accuracy:** Essential for "Personalized Meal Plans."
-- **Grocery List Automation:** Its ability to return ingredients with specific quantities and food IDs makes the "Add to Shopping List" feature easy to build.
-- **AI Integration:** The structured JSON is perfect for feeding into an LLM (like GPT-4 or Gemini) to refine meal suggestions.
+- **Cost-Effectiveness:** Its free tier allows for unrestricted development without the immediate overhead of expensive commercial plans.
+- **Simplicity:** Provides a straightforward way to fetch recipes, which is sufficient for the initial MVP.
+- **Scalability:** The low-cost production tier ($3/month) offers a sustainable path for growth compared to Edamam's $149/month starting price.
 
 ### **Secondary Integration: Open Food Facts**
 
-Possible candidate as a **secondary source** specifically for a "Barcode Scanner" feature. If a user buys a packaged protein bar, Open Food Facts is better than Edamam for that specific branded item.
+Possible candidate as a **secondary source** specifically for a "Barcode Scanner" feature. If a user buys a packaged protein bar, Open Food Facts is better than recipe-focused APIs for that specific branded item.
