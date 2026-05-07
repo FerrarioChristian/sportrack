@@ -81,3 +81,4 @@ create_release:
       links:
         - name: 'Scarica APK (Debug)'
           url: '${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_SHA}/download?job=build_apk'
+
