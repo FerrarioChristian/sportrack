@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="diet_goals">
+        <item>Perdita di peso</item>
+        <item>Mantenimento</item>
+        <item>Aumento massa muscolare</item>
+        <item>Definizione</item>
+    </string-array>
+</resources>

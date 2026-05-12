@@ -1,0 +1,72 @@
+image: mobiledevops/android-sdk-image:34.0.0
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+stages:
+  - test
+  - docs
+  - build
+  - deploy
+  - release
+
+before_script:
+  - touch local.properties
+  - echo "api_key=$API_KEY" >> local.properties
+  - echo "debug_mode=false" >> local.properties
+
+cache:
+  key: ${CI_PROJECT_ID}
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+
+unit_tests:
+  stage: test
+  script:
+    - ./gradlew test
+
+build_apk:
+  stage: build
+  script:
+    - ./gradlew assembleDebug
+  artifacts:
+    paths:
+      - app/build/outputs/apk/debug/*.apk
+  only:
+    - master
+    - pipeline
+
+pages:
+  stage: deploy
+  script:
+    - ./gradlew :app:dokkaHtml
+    - mkdir -p public
+    - if [ -d "app/build/dokka/html" ]; then cp -r app/build/dokka/html/. public/; fi
+    - if [ -z "$(ls -A public)" ]; then echo "<html><body><h1>No documentation generated</h1></body></html>" > public/index.html; fi
+  artifacts:
+    paths:
+      - public
+  only:
+    - master
+    - pipeline
+
+create_release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs:
+    - job: build_apk
+      artifacts: true
+  only:
+    - master
+  script:
+    - echo "Creazione della release automatica per la versione v$CI_PIPELINE_IID"
+  release:
+    name: 'Release v$CI_PIPELINE_IID'
+    description: 'Release automatica generata dal branch master. Commit: $CI_COMMIT_SHORT_SHA'
+    tag_name: 'v$CI_PIPELINE_IID'
+    ref: '$CI_COMMIT_SHA'
+    assets:
+      links:
+        - name: 'Scarica APK (Debug)'
+          url: '${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_SHA}/download?job=build_apk'

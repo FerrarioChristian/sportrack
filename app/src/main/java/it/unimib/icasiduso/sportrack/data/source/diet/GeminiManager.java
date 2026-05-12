@@ -1,11 +1,11 @@
-package it.unimib.icasiduso.sportrack.ai;
+package it.unimib.icasiduso.sportrack.data.source.diet;
 
 import com.google.firebase.ai.FirebaseAI;
 import com.google.firebase.ai.GenerativeModel;
 import com.google.firebase.ai.type.GenerativeBackend;
 import com.google.firebase.ai.java.GenerativeModelFutures;
 import com.google.firebase.ai.type.GenerateContentResponse;
-import com.google.firebase.ai.type.Content; // <-- Il nuovo import fondamentale
+import com.google.firebase.ai.type.Content;
 import org.reactivestreams.Publisher;
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
@@ -29,6 +29,8 @@ public class GeminiManager {
         Publisher<GenerateContentResponse> streamingResponse = modelFutures.generateContentStream(content);
 
         streamingResponse.subscribe(new Subscriber<GenerateContentResponse>() {
+            private StringBuilder fullResult = new StringBuilder();
+
             @Override
             public void onSubscribe(Subscription s) {
                 s.request(Long.MAX_VALUE);
@@ -36,23 +38,23 @@ public class GeminiManager {
 
             @Override
             public void onNext(GenerateContentResponse chunk) {
-                // Log per vedere i pezzi di testo che arrivano
-                android.util.Log.d("GEMINI_DEBUG", "Ricevuto chunk: " + chunk.getText());
-                callback.onProgress(chunk.getText());
+                String text = chunk.getText();
+                fullResult.append(text);
+                android.util.Log.d("GEMINI_DEBUG", "Ricevuto chunk: " + text);
+                callback.onProgress(text);
             }
 
             @Override
             public void onError(Throwable t) {
-                // IL LOG PIÙ IMPORTANTE: ci dirà perché è bloccato (es. AppCheck, API Key, etc.)
                 android.util.Log.e("GEMINI_DEBUG", "ERRORE RILEVATO: " + t.getMessage(), t);
                 callback.onError(t.getMessage());
             }
 
             @Override
             public void onComplete() {
+                callback.onComplete(fullResult.toString());
                 callback.onComplete();
             }
-
         });
     }
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import it.unimib.icasiduso.sportrack.data.repository.exercise.IExerciseRepository;
@@ -44,6 +45,8 @@ public class ExerciseViewModel extends ViewModel {
 
                     @Override
                     public void onDataNotAvailable() {
+                        setIsLoading(false);
+                        exercisesLiveData.postValue(new Result.Success<>(new ArrayList<>()));
                     }
 
                     @Override

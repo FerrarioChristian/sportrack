@@ -8,6 +8,7 @@
     <string name="next">Next</string>
     <string name="previous">Previous</string>
     <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
     <string name="name">Name</string>
     <string name="confirm">Confirm</string>
     <!-- Strings used for login and register fragments -->
@@ -102,8 +103,35 @@
     <string name="exercise_done_toast">Exercises done:</string>
     <string name="password_changed">Password changed</string>
 
+    <!-- Strings used for nutrition -->
+    <string name="nutrition">Nutrition</string>
+    <string name="no_foods">NO FOODS FOUND</string>
+    <string name="no_meal_plans">NO MEAL PLANS FOUND</string>
+    <string name="meal_plan_name">Meal plan name</string>
+    <string name="new_meal_plan">Add new meal plan</string>
+    <string name="saved_meal_food">The food has been added to the meal</string>
+    <string name="select_day">Select Day</string>
+    <string name="select_meal_type">Select Meal Type</string>
+    <string name="breakfast">Breakfast</string>
+    <string name="lunch">Lunch</string>
+    <string name="dinner">Dinner</string>
+    <string name="snack">Snack</string>
+
     <!-- Strings used for AI Chat -->
     <string name="ai_waiting">Waiting for Gemini…</string>
     <string name="ai_error">Error: %1$s</string>
     <string name="ai_complete">\n\n-- PLAN COMPLETED --</string>
+    <string name="ai_diet_title">Customize your Diet</string>
+    <string name="ai_diet_goal_label">Your goal:</string>
+    <string name="ai_diet_calories_label">Desired daily calories: %1$d kcal</string>
+    <string name="ai_diet_allergies_label">Allergies or preferences:</string>
+    <string name="ai_diet_generate_btn">Generate Plan with AI</string>
+    <string name="ai_diet_gluten_free">Gluten Free</string>
+    <string name="ai_diet_lactose_free">Lactose Free</string>
+    <string name="ai_diet_vegan">Vegan</string>
+    <string name="ai_diet_history_title">My Diet Plans</string>
+    <string name="ai_diet_history_empty">No diet plans found. Generate your first one!</string>
+    <string name="ai_diet_detail_title">Diet Plan Detail</string>
+    <string name="delete_diet_confirm">Are you sure you want to delete this diet plan?</string>
+    <string name="ai_diet_delete_confirmation">Are you sure you want to delete the diet plan: %1$s?</string>
 </resources>
