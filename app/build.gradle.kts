@@ -5,6 +5,8 @@ plugins {
     id("com.google.gms.google-services")
     id("androidx.navigation.safeargs")
     id("org.jetbrains.dokka")
+    id("checkstyle")
+    id("pmd")
 }
 android {
     namespace = "it.unimib.icasiduso.sportrack"
@@ -55,6 +57,40 @@ android {
             isIncludeAndroidResources = true
         }
     }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+        xmlReport = true
+        htmlReport = true
+    }
+}
+
+configure<CheckstyleExtension> {
+    toolVersion = "10.12.5"
+    configFile = file("${project.rootDir}/config/checkstyle/checkstyle.xml")
+    isIgnoreFailures = true
+}
+
+tasks.register<Checkstyle>("checkstyle") {
+    description = "Runs Checkstyle"
+    group = "verification"
+    source("src/main/java")
+    include("**/*.java")
+    classpath = files()
+}
+
+configure<PmdExtension> {
+    toolVersion = "7.0.0"
+    isIgnoreFailures = true
+    ruleSetFiles = files("${project.rootDir}/config/pmd/ruleset.xml")
+}
+
+tasks.register<Pmd>("pmd") {
+    description = "Runs PMD"
+    group = "verification"
+    source("src/main/java")
+    include("**/*.java")
 }
 
 dependencies {
