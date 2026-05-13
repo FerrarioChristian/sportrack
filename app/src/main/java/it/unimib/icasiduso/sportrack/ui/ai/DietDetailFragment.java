@@ -1,6 +1,7 @@
 package it.unimib.icasiduso.sportrack.ui.ai;
 
 import android.os.Bundle;
+import android.text.Html;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -22,6 +24,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.adapters.FoodRecyclerViewAdapter;
 import it.unimib.icasiduso.sportrack.data.repository.diet.IDietRepository;
 import it.unimib.icasiduso.sportrack.data.repository.food.IFoodRepository;
@@ -62,6 +65,8 @@ public class DietDetailFragment extends Fragment {
         binding.rvDietFoods.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.rvDietFoods.setAdapter(adapter);
 
+        binding.btnDisclaimerInfo.setOnClickListener(v -> showFullDisclaimer());
+
         IDietRepository repository = ServiceLocator.getInstance().getDietRepository();
 
         if (getArguments() != null) {
@@ -101,6 +106,14 @@ public class DietDetailFragment extends Fragment {
                 });
             }
         }
+    }
+
+    private void showFullDisclaimer() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.ai_disclaimer_title)
+                .setMessage(Html.fromHtml(getString(R.string.ai_disclaimer_full), Html.FROM_HTML_MODE_LEGACY))
+                .setPositiveButton(R.string.confirm, null)
+                .show();
     }
 
     private void parseAndEnrichFoods(String jsonPlan) {
