@@ -30,7 +30,7 @@ public class AiChatFragment extends Fragment {
     private Button btnGenerate;
     private FrameLayout loadingOverlay;
     private Spinner spinnerGoal;
-    private ChipGroup chipGroupAllergies;
+    private ChipGroup chipGroupAllergies, chipGroupPreferences;
     private View cardDisclaimer;
 
     @Override
@@ -53,6 +53,7 @@ public class AiChatFragment extends Fragment {
         loadingOverlay = view.findViewById(R.id.loading_overlay);
         spinnerGoal = view.findViewById(R.id.spinner_goal);
         chipGroupAllergies = view.findViewById(R.id.chip_group_allergies);
+        chipGroupPreferences = view.findViewById(R.id.chip_group_preferences);
         cardDisclaimer = view.findViewById(R.id.card_disclaimer);
 
         // 1. Feedback Real-time
@@ -83,7 +84,8 @@ public class AiChatFragment extends Fragment {
             viewModel.startGeneration(
                     spinnerGoal.getSelectedItem().toString(),
                     (int) sliderCalories.getValue(),
-                    getSelectedAllergies(),
+                    getSelectedItems(chipGroupAllergies),
+                    getSelectedItems(chipGroupPreferences),
                     new GeminiCallback() {
                         @Override
                         public void onProgress(String chunk) {
@@ -120,11 +122,14 @@ public class AiChatFragment extends Fragment {
                 .show();
     }
 
-    private List<String> getSelectedAllergies() {
+    private List<String> getSelectedItems(ChipGroup chipGroup) {
         List<String> list = new ArrayList<>();
-        for (int i = 0; i < chipGroupAllergies.getChildCount(); i++) {
-            Chip chip = (Chip) chipGroupAllergies.getChildAt(i);
-            if (chip.isChecked()) list.add(chip.getText().toString());
+        for (int i = 0; i < chipGroup.getChildCount(); i++) {
+            View child = chipGroup.getChildAt(i);
+            if (child instanceof Chip) {
+                Chip chip = (Chip) child;
+                if (chip.isChecked()) list.add(chip.getText().toString());
+            }
         }
         return list;
     }

@@ -16,7 +16,7 @@ public interface IDietRepository {
         void onFailure(String message);
     }
 
-    void getAiDietPlan(String goal, int kcal, List<String> allergies, GetDietPlanCallback callback);
+    void getAiDietPlan(String goal, int kcal, List<String> allergies, List<String> preferences, GetDietPlanCallback callback);
     void getDietPlans(GetDietPlansCallback callback);
     void getDietPlanById(String id, GetDietPlanCallback callback);
     void saveDietPlan(DietPlan dietPlan);

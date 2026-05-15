@@ -38,10 +38,10 @@ public class DietRepository implements IDietRepository {
     }
 
     @Override
-    public void getAiDietPlan(String goal, int kcal, List<String> allergies, GetDietPlanCallback callback) {
+    public void getAiDietPlan(String goal, int kcal, List<String> allergies, List<String> preferences, GetDietPlanCallback callback) {
         Log.d(TAG, "getAiDietPlan: Avvio generazione per " + goal + " (" + kcal + " kcal)");
 
-        String prompt = AiService.buildDietPrompt(goal, kcal, allergies);
+        String prompt = AiService.buildDietPrompt(goal, kcal, allergies, preferences);
 
         dietRemoteDataSource.generateDietPlan(prompt, new GeminiCallback() {
             @Override
@@ -93,8 +93,9 @@ public class DietRepository implements IDietRepository {
                     
                     schema.put("days", daysArraySchema);
 
+                    // Backend Validation: check against excluded allergies
                     AiResponseValidator.ValidationResult validationResult = 
-                            AiResponseValidator.validate(fullResult, schema);
+                            AiResponseValidator.validate(fullResult, schema, allergies);
 
                     if (validationResult.isSuccess()) {
                         String sanitizedJson = validationResult.getSanitizedData();

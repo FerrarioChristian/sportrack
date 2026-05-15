@@ -21,12 +21,12 @@ public class RequestViewModel extends ViewModel {
         this.dietRepository = repository;
     }
 
-    public void startGeneration(String goal, int kcal, List<String> allergies, GeminiCallback callback) {
+    public void startGeneration(String goal, int kcal, List<String> allergies, List<String> preferences, GeminiCallback callback) {
         if (!ValidationUtils.isValidCalories(kcal)) return;
 
         isLoading.setValue(true);
 
-        dietRepository.getAiDietPlan(goal, kcal, allergies, new IDietRepository.GetDietPlanCallback() {
+        dietRepository.getAiDietPlan(goal, kcal, allergies, preferences, new IDietRepository.GetDietPlanCallback() {
             @Override
             public void onProgress(String chunk) {
                 callback.onProgress(chunk);
