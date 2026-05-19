@@ -88,15 +88,48 @@ public class AiResponseValidatorTest {
     }
 
     @Test
-    public void validate_nestedSchema_worksCorrectly() throws JSONException {
-        JSONObject nestedSchema = new JSONObject();
-        JSONObject inner = new JSONObject();
-        inner.put("key", "String");
-        nestedSchema.put("outer", inner);
-
-        String raw = "{ \"outer\": { \"key\": \"value\" } }";
-        AiResponseValidator.ValidationResult result = AiResponseValidator.validate(raw, nestedSchema);
+    public void validate_fullAppSchema_worksCorrectly() throws JSONException {
+        JSONObject fullSchema = new JSONObject();
+        fullSchema.put("goal", "String");
+        fullSchema.put("daily_calories", "Integer");
         
+        JSONArray daysArray = new JSONArray();
+        JSONObject dayObj = new JSONObject();
+        dayObj.put("day", "String");
+        
+        JSONArray mealsArray = new JSONArray();
+        JSONObject mealObj = new JSONObject();
+        mealObj.put("type", "String");
+        
+        JSONArray foodsArray = new JSONArray();
+        JSONObject foodObj = new JSONObject();
+        foodObj.put("label", "String");
+        foodObj.put("calories", "Number");
+        foodObj.put("protein", "Number");
+        foodObj.put("fat", "Number");
+        foodObj.put("carbs", "Number");
+        
+        foodsArray.put(foodObj);
+        mealObj.put("foods", foodsArray);
+        mealsArray.put(mealObj);
+        dayObj.put("meals", mealsArray);
+        daysArray.put(dayObj);
+        fullSchema.put("days", daysArray);
+
+        String raw = "{ \"goal\": \"Gain Muscle\", \"daily_calories\": 3000, \"days\": [ " +
+                "{ \"day\": \"Monday\", \"meals\": [ " +
+                "{ \"type\": \"Breakfast\", \"foods\": [ " +
+                "{ \"label\": \"Oats\", \"calories\": 300, \"protein\": 10, \"fat\": 5, \"carbs\": 50 } " +
+                "] } ] } ] }";
+        
+        AiResponseValidator.ValidationResult result = AiResponseValidator.validate(raw, fullSchema);
+        assertTrue(result.getMessage(), result.isSuccess());
+    }
+
+    @Test
+    public void validate_numberAsString_worksCorrectly() {
+        String raw = "{ \"goal\": \"Test\", \"daily_calories\": \"2000\", \"days\": [] }";
+        AiResponseValidator.ValidationResult result = AiResponseValidator.validate(raw, basicSchema);
         assertTrue(result.isSuccess());
     }
 }
