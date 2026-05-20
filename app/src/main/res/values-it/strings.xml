@@ -129,4 +129,9 @@
     <string name="ai_diet_detail_title">Dettaglio Piano Alimentare</string>
     <string name="delete_diet_confirm">Sei sicuro di voler eliminare questo piano alimentare?</string>
     <string name="ai_diet_delete_confirmation">Sei sicuro di voler eliminare il piano alimentare: %1$s?</string>
+
+    <!-- AI Disclaimer -->
+    <string name="ai_disclaimer_title">Disclaimer contenuti AI</string>
+    <string name="ai_disclaimer_short">I contenuti generati dall\'AI possono essere imprecisi. Non sostituiscono il parere di un professionista.</string>
+    <string name="ai_disclaimer_full">I dati nutrizionali e le immagini generati dall\'AI sono solo a scopo informativo e possono contenere errori. Questo non deve sostituire il parere medico o nutrizionale professionale. \n\n&lt;b>AVVERTENZA ALLERGIE:&lt;/b> Gli utenti con allergie gravi devono verificare manualmente tutti gli ingredienti, indipendentemente dall\'output dell\'app.</string>
 </resources>

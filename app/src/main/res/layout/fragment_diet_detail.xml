@@ -52,6 +52,18 @@
                 app:layout_constraintTop_toBottomOf="@id/tv_detail_date"
                 tools:text="Calorie: 2000 kcal" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_disclaimer_info"
+                style="@style/Widget.MaterialComponents.Button.TextButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_disclaimer_title"
+                android:textSize="12sp"
+                app:icon="@drawable/baseline_info_24"
+                app:iconSize="18dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
             <View
                 android:id="@+id/divider"
                 android:layout_width="match_parent"
@@ -68,6 +80,19 @@
                 android:nestedScrollingEnabled="false"
                 app:layout_constraintTop_toBottomOf="@id/divider"
                 tools:listitem="@layout/food_item" />
+
+            <TextView
+                android:id="@+id/tv_footer_disclaimer"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/ai_disclaimer_short"
+                android:textAlignment="center"
+                android:textColor="#616161"
+                android:textSize="11sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/rv_diet_foods" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>

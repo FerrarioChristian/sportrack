@@ -1,12 +1,14 @@
 package it.unimib.icasiduso.sportrack.ui.ai;
 
 import android.os.Bundle;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.chip.Chip;
@@ -29,6 +31,7 @@ public class AiChatFragment extends Fragment {
     private FrameLayout loadingOverlay;
     private Spinner spinnerGoal;
     private ChipGroup chipGroupAllergies;
+    private View cardDisclaimer;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle s) {
@@ -50,6 +53,7 @@ public class AiChatFragment extends Fragment {
         loadingOverlay = view.findViewById(R.id.loading_overlay);
         spinnerGoal = view.findViewById(R.id.spinner_goal);
         chipGroupAllergies = view.findViewById(R.id.chip_group_allergies);
+        cardDisclaimer = view.findViewById(R.id.card_disclaimer);
 
         // 1. Feedback Real-time
         sliderCalories.addOnChangeListener((slider, value, fromUser) -> {
@@ -71,6 +75,8 @@ public class AiChatFragment extends Fragment {
             loadingOverlay.setVisibility(loading ? View.VISIBLE : View.GONE);
             btnGenerate.setEnabled(!loading);
         });
+
+        cardDisclaimer.setOnClickListener(v -> showFullDisclaimer());
 
         btnGenerate.setOnClickListener(v -> {
             tvResult.setText("");
@@ -104,6 +110,14 @@ public class AiChatFragment extends Fragment {
                     }
             );
         });
+    }
+
+    private void showFullDisclaimer() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.ai_disclaimer_title)
+                .setMessage(Html.fromHtml(getString(R.string.ai_disclaimer_full), Html.FROM_HTML_MODE_LEGACY))
+                .setPositiveButton(R.string.confirm, null)
+                .show();
     }
 
     private List<String> getSelectedAllergies() {
