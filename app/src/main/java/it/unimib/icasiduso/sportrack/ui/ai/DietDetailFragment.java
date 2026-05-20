@@ -163,8 +163,8 @@ public class DietDetailFragment extends Fragment {
                 final Food food = new Food(label, aiCalories, aiProtein, aiFat, aiCarbs, imageUrl, category);
                 allFoods.add(food);
                 
-                // Only try to fetch from Edamam if category is missing AND image is missing
-                if (category == null && (imageUrl.isEmpty() || imageUrl.equalsIgnoreCase("URL"))) {
+                // Try to fetch image if it's missing, empty or holds placeholder text
+                if (imageUrl == null || imageUrl.isEmpty() || imageUrl.equalsIgnoreCase("URL") || imageUrl.equalsIgnoreCase("null")) {
                     foodRepository.getFoods(label, new IFoodRepository.GetFoodsCallback() {
                         @Override
                         public void onSuccess(List<Food> fetchedFoods) {

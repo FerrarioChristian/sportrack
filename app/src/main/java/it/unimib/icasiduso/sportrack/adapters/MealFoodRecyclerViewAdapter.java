@@ -180,15 +180,16 @@ public class MealFoodRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerVi
                 textViewMacros.setText(String.format("P: %.1fg | F: %.1fg | C: %.1fg",
                         food.getProtein(), food.getFat(), food.getCarbs()));
 
-                // Solution 3: Icons colored by category/name
-                if (food.getCategory() != null) {
-                    FoodIconMapper.setColoredIcon(imageView, food.getCategory());
-                } else if (food.getImage() != null && !food.getImage().isEmpty() && !food.getImage().equalsIgnoreCase("URL")) {
+                // Prioritize loading real food images via Glide
+                if (food.getImage() != null && !food.getImage().isEmpty() && !food.getImage().equalsIgnoreCase("URL")) {
+                    androidx.core.widget.ImageViewCompat.setImageTintList(imageView, null);
                     Glide.with(itemView.getContext())
                             .load(food.getImage())
                             .placeholder(R.drawable.ic_baseline_restaurant_menu_24)
                             .error(R.drawable.ic_baseline_restaurant_menu_24)
                             .into(imageView);
+                } else if (food.getCategory() != null) {
+                    FoodIconMapper.setColoredIcon(imageView, food.getCategory());
                 } else {
                     FoodIconMapper.setColoredIconFromName(imageView, food.getLabel());
                 }

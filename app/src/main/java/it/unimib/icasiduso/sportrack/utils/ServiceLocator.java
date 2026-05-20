@@ -185,7 +185,7 @@ public class ServiceLocator {
 
     public IFoodRepository getFoodRepository() {
         IFoodDataSource.Local foodLocalDataSource = new FoodLocalDataSource(getExerciseDatabase());
-        IFoodDataSource.Remote foodRemoteDataSource = new FoodRemoteDataSource(getFoodApiService());
+        IFoodDataSource.Remote foodRemoteDataSource = new FoodRemoteDataSource(getFoodApiService(), getGeminiManager());
 
         return new FoodRepository(foodLocalDataSource, foodRemoteDataSource);
     }

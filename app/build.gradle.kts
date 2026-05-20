@@ -26,6 +26,18 @@ android {
         )
 
         resValue(
+            "string",
+            "google_search_api_key",
+            gradleLocalProperties(rootDir, providers).getProperty("google_search_api_key")
+        )
+
+        resValue(
+            "string",
+            "google_search_cx",
+            gradleLocalProperties(rootDir, providers).getProperty("google_search_cx")
+        )
+
+        resValue(
             "bool",
             "debug_mode",
             gradleLocalProperties(rootDir, providers).getProperty("debug_mode")

@@ -79,15 +79,16 @@ public class FoodRecyclerViewAdapter extends RecyclerView.Adapter<FoodRecyclerVi
             textViewFoodMacros.setText(String.format("P: %.1fg | F: %.1fg | C: %.1fg",
                     food.getProtein(), food.getFat(), food.getCarbs()));
 
-            // Logic for colored icons instead of remote images
-            if (food.getCategory() != null) {
-                FoodIconMapper.setColoredIcon(imageViewFood, food.getCategory());
-            } else if (food.getImage() != null && !food.getImage().isEmpty() && !food.getImage().equalsIgnoreCase("URL")) {
+            // Prioritize loading real food images via Glide
+            if (food.getImage() != null && !food.getImage().isEmpty() && !food.getImage().equalsIgnoreCase("URL")) {
+                androidx.core.widget.ImageViewCompat.setImageTintList(imageViewFood, null);
                 Glide.with(itemView.getContext())
                         .load(food.getImage())
                         .placeholder(R.drawable.ic_baseline_restaurant_menu_24)
                         .error(R.drawable.ic_baseline_restaurant_menu_24)
                         .into(imageViewFood);
+            } else if (food.getCategory() != null) {
+                FoodIconMapper.setColoredIcon(imageViewFood, food.getCategory());
             } else {
                 FoodIconMapper.setColoredIconFromName(imageViewFood, food.getLabel());
             }
