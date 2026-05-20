@@ -68,15 +68,15 @@ public class FoodIconMapper {
         setColoredIcon(imageView, category);
     }
 
-    private static String guessCategory(String name) {
+    static String guessCategory(String name) {
         if (name == null) return "unknown";
         name = name.toLowerCase();
-        if (name.contains("chicken") || name.contains("meat") || name.contains("beef") || name.contains("fish") || name.contains("egg") || name.contains("protein")) return "protein";
-        if (name.contains("bread") || name.contains("pasta") || name.contains("rice") || name.contains("oat") || name.contains("carb") || name.contains("cereal")) return "carbs";
-        if (name.contains("salad") || name.contains("veg") || name.contains("spinach") || name.contains("broccoli")) return "vegetables";
-        if (name.contains("apple") || name.contains("fruit") || name.contains("berry") || name.contains("banana")) return "fruit";
-        if (name.contains("milk") || name.contains("yogurt") || name.contains("cheese") || name.contains("dairy")) return "dairy";
-        if (name.contains("oil") || name.contains("butter") || name.contains("nut") || name.contains("fat")) return "fat";
+        if (name.contains("chicken") || name.contains("meat") || name.contains("beef") || name.contains("fish") || name.contains("egg") || name.contains("protein") || name.contains("salmon") || name.contains("tuna") || name.contains("turkey") || name.contains("pork") || name.contains("steak")) return "protein";
+        if (name.contains("bread") || name.contains("pasta") || name.contains("rice") || name.contains("oat") || name.contains("carb") || name.contains("cereal") || name.contains("wheat") || name.contains("grain") || name.contains("potato") || name.contains("corn")) return "carbs";
+        if (name.contains("salad") || name.contains("veg") || name.contains("spinach") || name.contains("broccoli") || name.contains("carrot") || name.contains("tomato") || name.contains("onion") || name.contains("garlic")) return "vegetables";
+        if (name.contains("apple") || name.contains("fruit") || name.contains("berry") || name.contains("banana") || name.contains("orange") || name.contains("grape") || name.contains("lemon") || name.contains("melon")) return "fruit";
+        if (name.contains("milk") || name.contains("yogurt") || name.contains("cheese") || name.contains("dairy") || name.contains("cream") || name.contains("butter")) return "dairy";
+        if (name.contains("oil") || name.contains("nut") || name.contains("fat") || name.contains("avocado") || name.contains("seed")) return "fat";
         return "snack";
     }
 }

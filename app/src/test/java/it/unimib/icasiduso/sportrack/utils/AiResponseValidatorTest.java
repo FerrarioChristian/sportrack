@@ -127,9 +127,24 @@ public class AiResponseValidatorTest {
     }
 
     @Test
+    public void validate_jsonInMarkdown_returnsSuccess() {
+        String raw = "Here is the JSON:\n```json\n{ \"goal\": \"Test\", \"daily_calories\": 2000, \"days\": [] }\n```\nEnjoy!";
+        AiResponseValidator.ValidationResult result = AiResponseValidator.validate(raw, basicSchema);
+        assertTrue(result.isSuccess());
+    }
+
+    @Test
     public void validate_numberAsString_worksCorrectly() {
         String raw = "{ \"goal\": \"Test\", \"daily_calories\": \"2000\", \"days\": [] }";
         AiResponseValidator.ValidationResult result = AiResponseValidator.validate(raw, basicSchema);
         assertTrue(result.isSuccess());
+    }
+
+    @Test
+    public void validate_invalidJsonFormat_returnsFailure() {
+        String raw = "{ \"goal\": \"Test\", \"daily_calories\": 2000, \"days\": [ { \"day\": \"Monday\" } "; // Missing closing braces
+        AiResponseValidator.ValidationResult result = AiResponseValidator.validate(raw, basicSchema);
+        assertFalse(result.isSuccess());
+        assertTrue(result.getMessage().contains("Invalid JSON format"));
     }
 }
