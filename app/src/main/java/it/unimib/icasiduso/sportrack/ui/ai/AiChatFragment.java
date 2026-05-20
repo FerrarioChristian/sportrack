@@ -32,6 +32,11 @@ public class AiChatFragment extends Fragment {
     private Spinner spinnerGoal;
     private ChipGroup chipGroupAllergies, chipGroupPreferences;
     private View cardDisclaimer;
+    private View cardFeedback;
+    private RatingBar ratingBar;
+    private EditText etFeedbackComments;
+    private Button btnSubmitFeedback;
+    private Button btnCloseFeedback;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle s) {
@@ -55,6 +60,11 @@ public class AiChatFragment extends Fragment {
         chipGroupAllergies = view.findViewById(R.id.chip_group_allergies);
         chipGroupPreferences = view.findViewById(R.id.chip_group_preferences);
         cardDisclaimer = view.findViewById(R.id.card_disclaimer);
+        cardFeedback = view.findViewById(R.id.card_feedback);
+        ratingBar = view.findViewById(R.id.rating_bar);
+        etFeedbackComments = view.findViewById(R.id.et_feedback_comments);
+        btnSubmitFeedback = view.findViewById(R.id.btn_submit_feedback);
+        btnCloseFeedback = view.findViewById(R.id.btn_close_feedback);
 
         // 1. Feedback Real-time
         sliderCalories.addOnChangeListener((slider, value, fromUser) -> {
@@ -77,10 +87,42 @@ public class AiChatFragment extends Fragment {
             btnGenerate.setEnabled(!loading);
         });
 
+        viewModel.feedbackSubmitted.observe(getViewLifecycleOwner(), submitted -> {
+            if (submitted != null && submitted) {
+                Toast.makeText(getContext(), "Thank you for your feedback!", Toast.LENGTH_SHORT).show();
+                cardFeedback.setVisibility(View.GONE);
+                viewModel.feedbackSubmitted.setValue(false); // Reset
+            }
+        });
+
+        viewModel.errorMessage.observe(getViewLifecycleOwner(), errorMsg -> {
+            if (errorMsg != null && !errorMsg.isEmpty()) {
+                Toast.makeText(getContext(), "Error: " + errorMsg, Toast.LENGTH_SHORT).show();
+                viewModel.errorMessage.setValue(""); // Reset
+            }
+        });
+
         cardDisclaimer.setOnClickListener(v -> showFullDisclaimer());
+
+        btnSubmitFeedback.setOnClickListener(v -> {
+            float rating = ratingBar.getRating();
+            String comments = etFeedbackComments.getText() != null ? etFeedbackComments.getText().toString() : "";
+            if (rating == 0) {
+                Toast.makeText(getContext(), "Please provide a rating", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            viewModel.submitFeedback(rating, comments);
+        });
+
+        btnCloseFeedback.setOnClickListener(v -> {
+            cardFeedback.setVisibility(View.GONE);
+        });
 
         btnGenerate.setOnClickListener(v -> {
             tvResult.setText("");
+            cardFeedback.setVisibility(View.GONE);
+            ratingBar.setRating(0);
+            etFeedbackComments.setText("");
             viewModel.startGeneration(
                     spinnerGoal.getSelectedItem().toString(),
                     (int) sliderCalories.getValue(),
@@ -108,6 +150,9 @@ public class AiChatFragment extends Fragment {
 
                         @Override
                         public void onComplete(String fullResult) {
+                            if (getActivity() != null) {
+                                getActivity().runOnUiThread(() -> cardFeedback.setVisibility(View.VISIBLE));
+                            }
                         }
                     }
             );

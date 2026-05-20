@@ -2,11 +2,18 @@ package it.unimib.icasiduso.sportrack.ui.ai;
 
 import android.os.Bundle;
 import android.text.Html;
+import android.content.Context;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
+import android.widget.RatingBar;
+import android.widget.EditText;
+import android.widget.Button;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -31,6 +38,7 @@ import it.unimib.icasiduso.sportrack.data.repository.food.IFoodRepository;
 import it.unimib.icasiduso.sportrack.databinding.FragmentDietDetailBinding;
 import it.unimib.icasiduso.sportrack.model.diet.DietPlan;
 import it.unimib.icasiduso.sportrack.model.food.Food;
+import it.unimib.icasiduso.sportrack.model.ai.AiFeedback;
 import it.unimib.icasiduso.sportrack.utils.ServiceLocator;
 
 public class DietDetailFragment extends Fragment {
@@ -38,6 +46,12 @@ public class DietDetailFragment extends Fragment {
     private static final String TAG = "DietDetailFragment";
     private FragmentDietDetailBinding binding;
     private FoodRecyclerViewAdapter adapter;
+    private View cardFeedback;
+    private RatingBar ratingBar;
+    private EditText etFeedbackComments;
+    private Button btnSubmitFeedback;
+    private Button btnCloseFeedback;
+    private DietPlan currentDietPlan;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -48,6 +62,12 @@ public class DietDetailFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        cardFeedback = view.findViewById(R.id.card_feedback);
+        ratingBar = view.findViewById(R.id.rating_bar);
+        etFeedbackComments = view.findViewById(R.id.et_feedback_comments);
+        btnSubmitFeedback = view.findViewById(R.id.btn_submit_feedback);
+        btnCloseFeedback = view.findViewById(R.id.btn_close_feedback);
 
         adapter = new FoodRecyclerViewAdapter(new FoodRecyclerViewAdapter.OnItemClickListener() {
             @Override
@@ -69,6 +89,45 @@ public class DietDetailFragment extends Fragment {
 
         IDietRepository repository = ServiceLocator.getInstance().getDietRepository();
 
+        btnSubmitFeedback.setOnClickListener(v -> {
+            float rating = ratingBar.getRating();
+            String comments = etFeedbackComments.getText() != null ? etFeedbackComments.getText().toString() : "";
+            if (rating == 0) {
+                Toast.makeText(getContext(), "Please provide a rating", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (currentDietPlan != null) {
+                String userId = "anonymous";
+                FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                if (user != null) {
+                    userId = user.getUid();
+                }
+
+                String pseudoPrompt = "Goal: " + currentDietPlan.getGoal() + ", Calories: " + currentDietPlan.getCalories();
+                AiFeedback feedback = new AiFeedback(pseudoPrompt, currentDietPlan.getSerializedPlan(), rating, comments, userId, System.currentTimeMillis());
+
+                Toast.makeText(getContext(), "Thank you for your feedback!", Toast.LENGTH_SHORT).show();
+                cardFeedback.setVisibility(View.GONE);
+
+                repository.saveFeedback(feedback, new IDietRepository.SaveFeedbackCallback() {
+                    @Override
+                    public void onSuccess() {
+                        // Success already shown
+                    }
+                    @Override
+                    public void onFailure(String error) {
+                        if (getActivity() != null) {
+                            getActivity().runOnUiThread(() -> Toast.makeText(getContext(), "Failed to save: " + error, Toast.LENGTH_SHORT).show());
+                        }
+                    }
+                });
+            }
+        });
+
+        btnCloseFeedback.setOnClickListener(v -> {
+            cardFeedback.setVisibility(View.GONE);
+        });
+
         if (getArguments() != null) {
             String dietId = getArguments().getString("diet_id");
             if (dietId != null) {
@@ -89,7 +148,20 @@ public class DietDetailFragment extends Fragment {
                     public void onSuccess(DietPlan dietPlan) {
                         if (getActivity() != null) {
                             getActivity().runOnUiThread(() -> {
+                                currentDietPlan = dietPlan;
                                 binding.setDietPlan(dietPlan);
+                                
+                                String uId = FirebaseAuth.getInstance().getUid();
+                                if (uId != null) {
+                                    repository.checkFeedbackExists(uId, dietPlan.getSerializedPlan(), new IDietRepository.CheckFeedbackCallback() {
+                                        @Override
+                                        public void onResult(boolean exists) {
+                                            if (exists && getActivity() != null) {
+                                                getActivity().runOnUiThread(() -> cardFeedback.setVisibility(View.GONE));
+                                            }
+                                        }
+                                    });
+                                }
                                 
                                 try {
                                     long timestamp = Long.parseLong(dietPlan.getDate());
