@@ -80,7 +80,8 @@ public class FoodRemoteDataSource implements IFoodDataSource.Remote {
                                     id,
                                     meal.getStrMeal(),
                                     0, 0, 0, 0, // Placeholder macros
-                                    meal.getStrMealThumb()
+                                    meal.getStrMealThumb(),
+                                    null
                             ));
                         }
                     }

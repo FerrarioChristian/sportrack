@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import org.json.JSONArray;
@@ -57,8 +56,6 @@ public class DietDetailFragment extends Fragment {
 
             @Override
             public void onDeleteFoodClick(Food food) {
-                // Deleting food from a generated AI diet plan (read-only view usually)
-                // If you want to allow this, you'd need to update the DietPlan JSON.
                 Toast.makeText(getContext(), "Cannot delete food from history", Toast.LENGTH_SHORT).show();
             }
         });
@@ -118,20 +115,25 @@ public class DietDetailFragment extends Fragment {
 
     private void parseAndEnrichFoods(String jsonPlan) {
         try {
+            Log.d(TAG, "Parsing JSON plan: " + jsonPlan);
             JSONObject jsonObject = new JSONObject(jsonPlan);
             List<Food> allFoods = new ArrayList<>();
             IFoodRepository foodRepository = ServiceLocator.getInstance().getFoodRepository();
 
-            if (jsonObject.has("days")) {
-                JSONArray days = jsonObject.getJSONArray("days");
+            JSONArray days = jsonObject.optJSONArray("days");
+            if (days != null) {
                 for (int i = 0; i < days.length(); i++) {
                     JSONObject day = days.getJSONObject(i);
-                    JSONArray meals = day.getJSONArray("meals");
+                    JSONArray meals = day.optJSONArray("meals");
+                    if (meals != null) {
+                        processMeals(meals, allFoods, foodRepository);
+                    }
+                }
+            } else {
+                JSONArray meals = jsonObject.optJSONArray("meals");
+                if (meals != null) {
                     processMeals(meals, allFoods, foodRepository);
                 }
-            } else if (jsonObject.has("meals")) {
-                JSONArray meals = jsonObject.getJSONArray("meals");
-                processMeals(meals, allFoods, foodRepository);
             }
 
             adapter.setFoods(allFoods);
@@ -144,32 +146,42 @@ public class DietDetailFragment extends Fragment {
     private void processMeals(JSONArray meals, List<Food> allFoods, IFoodRepository foodRepository) throws Exception {
         for (int i = 0; i < meals.length(); i++) {
             JSONObject meal = meals.getJSONObject(i);
-            JSONArray foods = meal.getJSONArray("foods");
+            JSONArray foods = meal.optJSONArray("foods");
+            if (foods == null) continue;
+
             for (int j = 0; j < foods.length(); j++) {
                 JSONObject foodJson = foods.getJSONObject(j);
-                String label = foodJson.getString("label");
-                double aiCalories = foodJson.optDouble("calories", 0);
+                
+                String label = foodJson.optString("label", foodJson.optString("name", "Unknown Food"));
+                double aiCalories = foodJson.optDouble("calories", foodJson.optDouble("kcal", 0));
                 double aiProtein = foodJson.optDouble("protein", 0);
                 double aiFat = foodJson.optDouble("fat", 0);
                 double aiCarbs = foodJson.optDouble("carbs", 0);
+                String category = foodJson.optString("category", null);
+                String imageUrl = foodJson.optString("image", "");
 
-                Food food = new Food(label, aiCalories, aiProtein, aiFat, aiCarbs, null);
+                final Food food = new Food(label, aiCalories, aiProtein, aiFat, aiCarbs, imageUrl, category);
                 allFoods.add(food);
                 
-                foodRepository.getFoods(label, new IFoodRepository.GetFoodsCallback() {
-                    @Override
-                    public void onSuccess(List<Food> fetchedFoods) {
-                        if (!fetchedFoods.isEmpty()) {
-                            Food apiFood = fetchedFoods.get(0);
-                            if (apiFood.getImage() != null) food.setImage(apiFood.getImage());
-                            if (getActivity() != null) {
-                                getActivity().runOnUiThread(() -> adapter.notifyDataSetChanged());
+                // Only try to fetch from Edamam if category is missing AND image is missing
+                if (category == null && (imageUrl.isEmpty() || imageUrl.equalsIgnoreCase("URL"))) {
+                    foodRepository.getFoods(label, new IFoodRepository.GetFoodsCallback() {
+                        @Override
+                        public void onSuccess(List<Food> fetchedFoods) {
+                            if (!fetchedFoods.isEmpty()) {
+                                Food apiFood = fetchedFoods.get(0);
+                                if (apiFood.getImage() != null && !apiFood.getImage().isEmpty()) {
+                                    food.setImage(apiFood.getImage());
+                                    if (getActivity() != null) {
+                                        getActivity().runOnUiThread(() -> adapter.notifyDataSetChanged());
+                                    }
+                                }
                             }
                         }
-                    }
-                    @Override public void onDataNotAvailable() {}
-                    @Override public void onFailure(Exception exception) {}
-                });
+                        @Override public void onDataNotAvailable() {}
+                        @Override public void onFailure(Exception exception) {}
+                    });
+                }
             }
         }
     }
