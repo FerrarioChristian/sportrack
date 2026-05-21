@@ -31,6 +31,21 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         INSTANCE = this;
+        
+        android.content.SharedPreferences prefs = getSharedPreferences("settings", android.content.Context.MODE_PRIVATE);
+        
+        // Theme
+        boolean isDarkMode = prefs.getBoolean("dark_mode", false);
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+                isDarkMode ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+
+        // Language
+        String lang = prefs.getString("language", "en");
+        java.util.Locale locale = new java.util.Locale(lang);
+        android.content.res.Configuration config = new android.content.res.Configuration();
+        config.setLocale(locale);
+        getResources().updateConfiguration(config, getResources().getDisplayMetrics());
+        
         res = getResources();
 
         FirebaseApp.initializeApp(this);
@@ -46,5 +61,7 @@ public class App extends Application {
         }).addOnFailureListener(e -> {
             Log.e(TAG, "App Check error: " + e.getMessage());
         });
+
+        it.unimib.icasiduso.sportrack.notifications.NotificationHelper.createNotificationChannels(this);
     }
 }

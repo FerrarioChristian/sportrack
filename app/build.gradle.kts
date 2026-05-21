@@ -112,6 +112,9 @@ dependencies {
     implementation("androidx.navigation:navigation-fragment:$navVersion")
     implementation("androidx.navigation:navigation-ui:$navVersion")
 
+    val workVersion = "2.9.0"
+    implementation("androidx.work:work-runtime:$workVersion")
+
 
     val roomVersion = "2.6.1"
     implementation("androidx.room:room-runtime:$roomVersion")
