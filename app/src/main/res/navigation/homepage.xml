@@ -9,5 +9,21 @@
         android:id="@+id/homepageFragment"
         android:name="it.unimib.icasiduso.sportrack.ui.HomepageFragment"
         android:label="fragment_homepage"
-        tools:layout="@layout/fragment_homepage" />
+        tools:layout="@layout/fragment_homepage">
+        <action
+            android:id="@+id/action_homepageFragment_to_interviewFragment"
+            app:destination="@id/interviewFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/interviewFragment"
+        android:name="it.unimib.icasiduso.sportrack.ui.InterviewFragment"
+        android:label="fragment_interview"
+        tools:layout="@layout/fragment_interview">
+        <action
+            android:id="@+id/action_interviewFragment_to_homepageFragment"
+            app:destination="@id/homepageFragment"
+            app:popUpTo="@id/homepageFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
 </navigation>

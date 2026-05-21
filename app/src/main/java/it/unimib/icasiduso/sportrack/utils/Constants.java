@@ -29,4 +29,8 @@ public class Constants {
 
     public static final String FIREBASE_DATABASE = "users/";
 
+    // Interview constants
+    public static final long INTERVIEW_THRESHOLD_DAYS = 90;
+    public static final long MILLISECONDS_IN_DAY = 24 * 60 * 60 * 1000L;
+
 }

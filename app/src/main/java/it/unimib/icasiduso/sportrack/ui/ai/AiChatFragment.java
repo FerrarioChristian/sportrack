@@ -19,12 +19,16 @@ import java.util.List;
 import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.data.repository.diet.IDietRepository;
 import it.unimib.icasiduso.sportrack.data.source.diet.GeminiCallback;
+import it.unimib.icasiduso.sportrack.model.User;
 import it.unimib.icasiduso.sportrack.utils.ServiceLocator;
 import it.unimib.icasiduso.sportrack.utils.ValidationUtils;
 import it.unimib.icasiduso.sportrack.viewmodel.RequestViewModel;
+import it.unimib.icasiduso.sportrack.viewmodel.UserViewModel;
+
 public class AiChatFragment extends Fragment {
 
     private RequestViewModel viewModel;
+    private UserViewModel userViewModel;
     private Slider sliderCalories;
     private TextView tvLabelCalories, tvResult;
     private Button btnGenerate;
@@ -44,6 +48,8 @@ public class AiChatFragment extends Fragment {
         
         IDietRepository repository = ServiceLocator.getInstance().getDietRepository();
         viewModel = new ViewModelProvider(this, new RequestViewModel.Factory(repository)).get(RequestViewModel.class);
+        userViewModel = new ViewModelProvider(requireActivity(), 
+                new UserViewModel.Factory(ServiceLocator.getInstance().getUserRepository())).get(UserViewModel.class);
 
         // Binding
         sliderCalories = view.findViewById(R.id.slider_calories);
@@ -55,6 +61,8 @@ public class AiChatFragment extends Fragment {
         chipGroupAllergies = view.findViewById(R.id.chip_group_allergies);
         chipGroupPreferences = view.findViewById(R.id.chip_group_preferences);
         cardDisclaimer = view.findViewById(R.id.card_disclaimer);
+
+        loadUserData();
 
         // 1. Feedback Real-time
         sliderCalories.addOnChangeListener((slider, value, fromUser) -> {
@@ -112,6 +120,50 @@ public class AiChatFragment extends Fragment {
                     }
             );
         });
+    }
+
+    private void loadUserData() {
+        userViewModel.getLoggedUser().observe(getViewLifecycleOwner(), user -> {
+            if (user != null) {
+                userViewModel.getUserProfile(user.getIdToken()).observe(getViewLifecycleOwner(), profile -> {
+                    if (profile != null) {
+                        applyProfileToUI(profile);
+                    }
+                });
+            }
+        });
+    }
+
+    private void applyProfileToUI(User profile) {
+        if (profile.getGoal() != null) {
+            ArrayAdapter<CharSequence> adapter = (ArrayAdapter<CharSequence>) spinnerGoal.getAdapter();
+            if (adapter != null) {
+                int position = adapter.getPosition(profile.getGoal());
+                if (position >= 0) {
+                    spinnerGoal.setSelection(position);
+                }
+            }
+        }
+
+        if (profile.getAllergies() != null) {
+            setSelectedChips(chipGroupAllergies, profile.getAllergies());
+        }
+
+        if (profile.getPreferences() != null) {
+            setSelectedChips(chipGroupPreferences, profile.getPreferences());
+        }
+    }
+
+    private void setSelectedChips(ChipGroup chipGroup, List<String> items) {
+        for (int i = 0; i < chipGroup.getChildCount(); i++) {
+            View child = chipGroup.getChildAt(i);
+            if (child instanceof Chip) {
+                Chip chip = (Chip) child;
+                if (items.contains(chip.getText().toString())) {
+                    chip.setChecked(true);
+                }
+            }
+        }
     }
 
     private void showFullDisclaimer() {

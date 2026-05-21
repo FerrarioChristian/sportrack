@@ -14,6 +14,12 @@ public interface IUserRepository {
 
     void changePassword(String newPassword, ChangePasswordCallback changePasswordCallback);
 
+    void getLoggedUser(UserAuthCallback callback);
+
+    void getUserProfile(String idToken, UserDatabaseCallback callback);
+
+    void updateUser(User user, UserDatabaseCallback callback);
+
     interface UserAuthCallback {
         void onAuthSuccess(User user);
 
