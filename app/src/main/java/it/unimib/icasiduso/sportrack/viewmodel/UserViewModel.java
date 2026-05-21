@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider;
 import it.unimib.icasiduso.sportrack.data.repository.user.IUserRepository;
 import it.unimib.icasiduso.sportrack.model.Result;
 import it.unimib.icasiduso.sportrack.model.User;
+import it.unimib.icasiduso.sportrack.utils.Constants;
 
 public class UserViewModel extends ViewModel {
     private static final String TAG = UserViewModel.class.getSimpleName();
@@ -92,6 +93,18 @@ public class UserViewModel extends ViewModel {
             }
         });
         return updateResultLiveData;
+    }
+
+    public boolean shouldShowInterview(User user) {
+        if (user == null) return false;
+        long lastInterview = user.getLastInterviewDate();
+        if (lastInterview == 0) return true;
+        
+        long currentTime = System.currentTimeMillis();
+        long diff = currentTime - lastInterview;
+        long days = diff / Constants.MILLISECONDS_IN_DAY;
+        
+        return days >= Constants.INTERVIEW_THRESHOLD_DAYS;
     }
 
     public void clearUserMutableLiveData() {
