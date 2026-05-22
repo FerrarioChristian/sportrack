@@ -96,11 +96,108 @@
                 android:text="@string/ai_diet_lactose_free" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chip_nuts"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_nuts" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_shellfish"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_shellfish" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_eggs"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_eggs" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_soy"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_soy" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_fish"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_fish" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_dairy"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_dairy" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            android:id="@+id/label_preferences"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/ai_diet_preferences_label"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/chip_group_allergies" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chip_group_preferences"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:chipSpacingHorizontal="8dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/label_preferences">
+
+            <com.google.android.material.chip.Chip
                 android:id="@+id/chip_vegan"
                 style="@style/Widget.MaterialComponents.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/ai_diet_vegan" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_vegetarian"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_vegetarian" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_keto"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_keto" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_halal"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_halal" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_paleo"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_paleo" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_low_carb"
+                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_diet_low_carb" />
         </com.google.android.material.chip.ChipGroup>
 
         <com.google.android.material.card.MaterialCardView
@@ -115,7 +212,7 @@
             app:strokeWidth="1dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/chip_group_allergies">
+            app:layout_constraintTop_toBottomOf="@id/chip_group_preferences">
 
             <LinearLayout
                 android:layout_width="match_parent"

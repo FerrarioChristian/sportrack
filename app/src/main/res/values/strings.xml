@@ -124,11 +124,24 @@
     <string name="ai_diet_title">Customize your Diet</string>
     <string name="ai_diet_goal_label">Your goal:</string>
     <string name="ai_diet_calories_label">Desired daily calories: %1$d kcal</string>
-    <string name="ai_diet_allergies_label">Allergies or preferences:</string>
+    <string name="ai_diet_allergies_label">Allergies:</string>
+    <string name="ai_diet_preferences_label">Dietary Preferences:</string>
     <string name="ai_diet_generate_btn">Generate Plan with AI</string>
     <string name="ai_diet_gluten_free">Gluten Free</string>
     <string name="ai_diet_lactose_free">Lactose Free</string>
     <string name="ai_diet_vegan">Vegan</string>
+    <string name="ai_diet_nuts">Nuts</string>
+    <string name="ai_diet_shellfish">Shellfish</string>
+    <string name="ai_diet_eggs">Eggs</string>
+    <string name="ai_diet_soy">Soy</string>
+    <string name="ai_diet_fish">Fish</string>
+    <string name="ai_diet_dairy">Dairy</string>
+    <string name="ai_diet_keto">Keto</string>
+    <string name="ai_diet_halal">Halal</string>
+    <string name="ai_diet_vegetarian">Vegetarian</string>
+    <string name="ai_diet_paleo">Paleo</string>
+    <string name="ai_diet_low_carb">Low Carb</string>
+
     <string name="ai_diet_history_title">My Diet Plans</string>
     <string name="ai_diet_history_empty">No diet plans found. Generate your first one!</string>
     <string name="ai_diet_detail_title">Diet Plan Detail</string>
