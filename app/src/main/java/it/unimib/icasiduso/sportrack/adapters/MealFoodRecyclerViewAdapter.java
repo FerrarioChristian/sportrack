@@ -20,6 +20,7 @@ import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.data.database.MealFoodWithFood;
 import it.unimib.icasiduso.sportrack.model.food.Food;
 import it.unimib.icasiduso.sportrack.model.food.MealFood;
+import it.unimib.icasiduso.sportrack.utils.FoodIconMapper;
 
 public class MealFoodRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final int TYPE_HEADER = 0;
@@ -179,13 +180,18 @@ public class MealFoodRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerVi
                 textViewMacros.setText(String.format("P: %.1fg | F: %.1fg | C: %.1fg",
                         food.getProtein(), food.getFat(), food.getCarbs()));
 
-                if (food.getImage() != null && !food.getImage().isEmpty()) {
+                // Prioritize loading real food images via Glide
+                if (food.getImage() != null && !food.getImage().isEmpty() && !food.getImage().equalsIgnoreCase("URL")) {
+                    androidx.core.widget.ImageViewCompat.setImageTintList(imageView, null);
                     Glide.with(itemView.getContext())
                             .load(food.getImage())
                             .placeholder(R.drawable.ic_baseline_restaurant_menu_24)
+                            .error(R.drawable.ic_baseline_restaurant_menu_24)
                             .into(imageView);
+                } else if (food.getCategory() != null) {
+                    FoodIconMapper.setColoredIcon(imageView, food.getCategory());
                 } else {
-                    imageView.setImageResource(R.drawable.ic_baseline_restaurant_menu_24);
+                    FoodIconMapper.setColoredIconFromName(imageView, food.getLabel());
                 }
             }
 

@@ -29,10 +29,9 @@ public class AiServiceTest {
 
         assertNotNull(prompt);
         assertTrue(prompt.contains(goal));
-        assertTrue(prompt.contains("the DAILY TARGET for this plan is 1500 kcal")); // 2000 - 500
-        assertTrue(prompt.contains("Nuts"));
-        assertTrue(prompt.contains("Dairy"));
-        assertTrue(prompt.contains("Vegan"));
+        assertTrue(prompt.contains("Daily target: 1500 kcal")); // 2000 - 500
+        assertTrue(prompt.contains("STRICTLY EXCLUDE: Nuts, Dairy"));
+        assertTrue(prompt.contains("PREFERENCES: Vegan"));
         assertTrue(prompt.contains("JSON"));
     }
 
@@ -41,7 +40,7 @@ public class AiServiceTest {
         String goal = "Muscle Gain";
         int kcal = 2500;
         String prompt = AiService.buildDietPrompt(goal, kcal, null, null);
-        assertTrue(prompt.contains("the DAILY TARGET for this plan is 3000 kcal")); // 2500 + 500
+        assertTrue(prompt.contains("Daily target: 3000 kcal")); // 2500 + 500
     }
 
     @Test
@@ -49,6 +48,6 @@ public class AiServiceTest {
         String goal = "Weight Loss";
         int kcal = 1400;
         String prompt = AiService.buildDietPrompt(goal, kcal, null, null);
-        assertTrue(prompt.contains("the DAILY TARGET for this plan is 1200 kcal")); // 1400 - 500 = 900 -> floor 1200
+        assertTrue(prompt.contains("Daily target: 1200 kcal")); // 1400 - 500 = 900 -> floor 1200
     }
 }

@@ -6,8 +6,6 @@ public class AiService implements IAiService {
     public static String buildDietPrompt(String goal, int kcal, List<String> allergies, List<String> preferences) {
         int targetKcal = kcal;
         
-        // Automatic adjustment based on the goal
-        // Assuming kcal passed is the Maintenance value or the base input from user
         if (goal.equalsIgnoreCase("Perdita di peso") || goal.equalsIgnoreCase("Weight Loss")) {
             targetKcal = kcal - 500;
         } else if (goal.equalsIgnoreCase("Aumento massa muscolare") || goal.equalsIgnoreCase("Muscle Gain")) {
@@ -16,39 +14,44 @@ public class AiService implements IAiService {
             targetKcal = kcal - 300;
         }
         
-        // Ensure safety floor
         if (targetKcal < 1200) targetKcal = 1200;
 
         StringBuilder sb = new StringBuilder();
         sb.append("Act as a professional sports nutritionist. ");
-        sb.append("Generate a WEEKLY diet plan (7 days) for the following goal: ").append(goal).append(". ");
-        sb.append("The user's base caloric intake is ").append(kcal).append(" kcal, ");
-        sb.append("so the DAILY TARGET for this plan is ").append(targetKcal).append(" kcal. ");
+        sb.append("Generate a COMPLETE 7-day diet plan (Monday to Sunday) for goal: ").append(goal).append(". ");
+        sb.append("Daily target: ").append(targetKcal).append(" kcal. ");
 
         if (allergies != null && !allergies.isEmpty()) {
-            sb.append("STRICTLY EXCLUDE the following foods/allergies: ").append(String.join(", ", allergies)).append(". ");
+            sb.append("STRICTLY EXCLUDE: ").append(String.join(", ", allergies)).append(". ");
         }
 
         if (preferences != null && !preferences.isEmpty()) {
-            sb.append("FOLLOW these dietary preferences: ").append(String.join(", ", preferences)).append(". ");
+            sb.append("PREFERENCES: ").append(String.join(", ", preferences)).append(". ");
         }
 
-        sb.append("Respond EXCLUSIVELY with a valid JSON object. ");
-        sb.append("Do not include any introductory or concluding text. ");
-        sb.append("The JSON must follow this exact structure: ");
-        sb.append("{ \"goal\": \"").append(goal).append("\", ");
-        sb.append("\"daily_calories\": ").append(targetKcal).append(", ");
-        sb.append("\"days\": [ ");
-        sb.append("{ \"day\": \"Monday\", \"meals\": [ ");
-        sb.append("{ \"type\": \"Breakfast\", \"foods\": [ ");
-        sb.append("{ \"label\": \"Food Name\", \"calories\": 200, \"protein\": 10, \"fat\": 5, \"carbs\": 25 } ");
-        sb.append("] }, ");
-        sb.append("{ \"type\": \"Lunch\", \"foods\": [ ... ] }, ");
-        sb.append("{ \"type\": \"Dinner\", \"foods\": [ ... ] } ");
-        sb.append("] }, ");
-        sb.append("{ \"day\": \"Tuesday\", \"meals\": [ ... ] }, ");
-        sb.append("... (repeat for all 7 days) ");
-        sb.append("] }");
+        sb.append("For EVERY food, assign a 'category' from this list: [Protein, Carbs, Vegetables, Fruit, Dairy, Fat, Snack]. ");
+        sb.append("Do NOT provide image URLs. ");
+        
+        sb.append("Respond ONLY with a valid JSON object. No markdown, no triple backticks. ");
+        sb.append("The JSON MUST use these EXACT keys: 'goal', 'daily_calories', 'days', 'day', 'meals', 'type', 'foods', 'label', 'calories', 'protein', 'fat', 'carbs', 'category'. ");
+        sb.append("Structure: ");
+        sb.append("{ ");
+        sb.append("  \"goal\": \"").append(goal).append("\", ");
+        sb.append("  \"daily_calories\": ").append(targetKcal).append(", ");
+        sb.append("  \"days\": [ ");
+        sb.append("    { ");
+        sb.append("      \"day\": \"Monday\", ");
+        sb.append("      \"meals\": [ ");
+        sb.append("        { ");
+        sb.append("          \"type\": \"Breakfast\", ");
+        sb.append("          \"foods\": [ ");
+        sb.append("            { \"label\": \"Oatmeal\", \"calories\": 300, \"protein\": 10, \"fat\": 5, \"carbs\": 45, \"category\": \"Carbs\" } ");
+        sb.append("          ] ");
+        sb.append("        } ");
+        sb.append("      ] ");
+        sb.append("    } ");
+        sb.append("  ] ");
+        sb.append("}");
         
         return sb.toString();
     }

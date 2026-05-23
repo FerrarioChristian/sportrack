@@ -152,4 +152,20 @@
     <string name="ai_disclaimer_title">AI Content Disclaimer</string>
     <string name="ai_disclaimer_short">AI-generated content may be inaccurate. Not a substitute for professional advice.</string>
     <string name="ai_disclaimer_full">AI-generated nutritional data and images are for informational purposes only and may contain errors. This should not replace professional medical or nutritional advice. \n\n&lt;b>ALLERGY WARNING:&lt;/b> Users with severe allergies must manually verify all ingredients regardless of the app\'s output.</string>
+
+    <!-- Interview strings -->
+    <string-array name="goals_array">
+        <item>Weight Loss</item>
+        <item>Muscle Gain</item>
+        <item>Maintenance</item>
+        <item>Improve Fitness</item>
+    </string-array>
+
+    <string-array name="activity_levels_array">
+        <item>Sedentary</item>
+        <item>Lightly Active</item>
+        <item>Moderately Active</item>
+        <item>Very Active</item>
+        <item>Extra Active</item>
+    </string-array>
 </resources>

@@ -72,6 +72,21 @@ public class UserRepository implements IUserRepository {
         authDataSource.changePassword(newPassword, callback);
     }
 
+    @Override
+    public void getLoggedUser(UserAuthCallback callback) {
+        authDataSource.getLoggedUser(callback);
+    }
+
+    @Override
+    public void getUserProfile(String idToken, UserDatabaseCallback callback) {
+        userRemoteDataSource.getUserProfile(idToken, callback);
+    }
+
+    @Override
+    public void updateUser(User user, UserDatabaseCallback callback) {
+        userRemoteDataSource.updateUser(user, callback);
+    }
+
 
     public void saveUser(User user, UserDatabaseCallback callback) {
         userRemoteDataSource.saveUser(user, callback);

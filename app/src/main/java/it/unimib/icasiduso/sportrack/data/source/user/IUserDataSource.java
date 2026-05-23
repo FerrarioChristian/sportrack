@@ -6,6 +6,8 @@ import it.unimib.icasiduso.sportrack.model.User;
 public interface IUserDataSource {
     interface Remote {
         void saveUser(User user, IUserRepository.UserDatabaseCallback callback);
+        void getUserProfile(String idToken, IUserRepository.UserDatabaseCallback callback);
+        void updateUser(User user, IUserRepository.UserDatabaseCallback callback);
     }
 
     interface Auth {

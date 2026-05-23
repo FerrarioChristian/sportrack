@@ -57,4 +57,51 @@ public class GeminiManager {
             }
         });
     }
+
+    public void analizzaCibo(String query, GeminiCallback callback) {
+        String prompt = "Comportati come un database nutrizionale preciso. Analizza la seguente query di cibo: \"" + query + "\". " +
+                "Rispondi ESCLUSIVAMENTE con un oggetto JSON valido (senza markdown, senza ```json) con questa esatta struttura:\n" +
+                "{\n" +
+                "  \"label\": \"Nome normalizzato del cibo in italiano\",\n" +
+                "  \"calories\": 120.0,\n" +
+                "  \"protein\": 10.5,\n" +
+                "  \"fat\": 4.2,\n" +
+                "  \"carbs\": 15.0\n" +
+                "}";
+
+        Content content = new Content.Builder()
+                .addText(prompt)
+                .build();
+
+        Publisher<GenerateContentResponse> streamingResponse = modelFutures.generateContentStream(content);
+
+        streamingResponse.subscribe(new Subscriber<GenerateContentResponse>() {
+            private StringBuilder fullResult = new StringBuilder();
+
+            @Override
+            public void onSubscribe(Subscription s) {
+                s.request(Long.MAX_VALUE);
+            }
+
+            @Override
+            public void onNext(GenerateContentResponse chunk) {
+                String text = chunk.getText();
+                fullResult.append(text);
+                android.util.Log.d("GEMINI_FOOD_DEBUG", "Ricevuto chunk cibo: " + text);
+                callback.onProgress(text);
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                android.util.Log.e("GEMINI_FOOD_DEBUG", "ERRORE RILEVATO CIBO: " + t.getMessage(), t);
+                callback.onError(t.getMessage());
+            }
+
+            @Override
+            public void onComplete() {
+                callback.onComplete(fullResult.toString());
+                callback.onComplete();
+            }
+        });
+    }
 }

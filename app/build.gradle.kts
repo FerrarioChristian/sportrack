@@ -21,16 +21,29 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        val properties = gradleLocalProperties(rootDir, providers)
         resValue(
             "string",
             "api_key",
-            gradleLocalProperties(rootDir, providers).getProperty("api_key")
+            properties.getProperty("api_key") ?: ""
+        )
+
+        resValue(
+            "string",
+            "google_search_api_key",
+            properties.getProperty("google_search_api_key") ?: ""
+        )
+
+        resValue(
+            "string",
+            "google_search_cx",
+            properties.getProperty("google_search_cx") ?: ""
         )
 
         resValue(
             "bool",
             "debug_mode",
-            gradleLocalProperties(rootDir, providers).getProperty("debug_mode")
+            properties.getProperty("debug_mode") ?: "false"
         )
     }
 

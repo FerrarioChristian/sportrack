@@ -17,6 +17,7 @@ import java.util.List;
 
 import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.model.food.Food;
+import it.unimib.icasiduso.sportrack.utils.FoodIconMapper;
 
 public class FoodRecyclerViewAdapter extends RecyclerView.Adapter<FoodRecyclerViewAdapter.FoodViewHolder> {
     private final OnItemClickListener onItemClickListener;
@@ -78,13 +79,18 @@ public class FoodRecyclerViewAdapter extends RecyclerView.Adapter<FoodRecyclerVi
             textViewFoodMacros.setText(String.format("P: %.1fg | F: %.1fg | C: %.1fg",
                     food.getProtein(), food.getFat(), food.getCarbs()));
 
-            if (food.getImage() != null && !food.getImage().isEmpty()) {
+            // Prioritize loading real food images via Glide
+            if (food.getImage() != null && !food.getImage().isEmpty() && !food.getImage().equalsIgnoreCase("URL")) {
+                androidx.core.widget.ImageViewCompat.setImageTintList(imageViewFood, null);
                 Glide.with(itemView.getContext())
                         .load(food.getImage())
                         .placeholder(R.drawable.ic_baseline_restaurant_menu_24)
+                        .error(R.drawable.ic_baseline_restaurant_menu_24)
                         .into(imageViewFood);
+            } else if (food.getCategory() != null) {
+                FoodIconMapper.setColoredIcon(imageViewFood, food.getCategory());
             } else {
-                imageViewFood.setImageResource(R.drawable.ic_baseline_restaurant_menu_24);
+                FoodIconMapper.setColoredIconFromName(imageViewFood, food.getLabel());
             }
 
             btnDelete.setOnClickListener(v -> onItemClickListener.onDeleteFoodClick(food));

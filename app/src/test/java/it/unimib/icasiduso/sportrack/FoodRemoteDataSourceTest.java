@@ -26,25 +26,24 @@ public class FoodRemoteDataSourceTest {
 
     private FoodRemoteDataSource foodRemoteDataSource;
     private FoodApiService foodApiService;
+    private it.unimib.icasiduso.sportrack.data.source.diet.GeminiManager geminiManager;
     private IFoodRepository.GetFoodsCallback callback;
 
     @Before
     public void setUp() {
         foodApiService = mock(FoodApiService.class);
+        geminiManager = mock(it.unimib.icasiduso.sportrack.data.source.diet.GeminiManager.class);
         callback = mock(IFoodRepository.GetFoodsCallback.class);
-        foodRemoteDataSource = new FoodRemoteDataSource(foodApiService);
+        foodRemoteDataSource = new FoodRemoteDataSource(foodApiService, geminiManager);
     }
 
     @Test
-    public void fetchFoods_callsApiService() {
+    public void fetchFoods_callsGeminiManager() {
         String query = "Chicken";
-        Call<MealDBResponse> mockedCall = mock(Call.class);
-        when(foodApiService.searchFood(query)).thenReturn(mockedCall);
 
         foodRemoteDataSource.fetchFoods(query, callback);
 
-        verify(foodApiService).searchFood(query);
-        verify(mockedCall).enqueue(any(Callback.class));
+        verify(geminiManager).analizzaCibo(org.mockito.ArgumentMatchers.eq(query), any());
     }
 
     @Test
