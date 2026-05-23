@@ -9,24 +9,34 @@ import java.util.List;
 import it.unimib.icasiduso.sportrack.data.repository.diet.IDietRepository;
 import it.unimib.icasiduso.sportrack.data.source.diet.GeminiCallback;
 import it.unimib.icasiduso.sportrack.model.diet.DietPlan;
+import it.unimib.icasiduso.sportrack.model.ai.AiFeedback;
+import it.unimib.icasiduso.sportrack.data.service.AiService;
 import it.unimib.icasiduso.sportrack.utils.ValidationUtils;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class RequestViewModel extends ViewModel {
     private final IDietRepository dietRepository;
     public final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
     public final MutableLiveData<List<DietPlan>> dietPlans = new MutableLiveData<>();
     public final MutableLiveData<String> errorMessage = new MutableLiveData<>();
+    public final MutableLiveData<Boolean> feedbackSubmitted = new MutableLiveData<>();
+
+    private String lastPrompt;
+    private String lastResponse;
 
     public RequestViewModel(IDietRepository repository) {
         this.dietRepository = repository;
     }
 
-    public void startGeneration(String goal, int kcal, List<String> allergies, GeminiCallback callback) {
+    public void startGeneration(String goal, int kcal, List<String> allergies, List<String> preferences, GeminiCallback callback) {
         if (!ValidationUtils.isValidCalories(kcal)) return;
 
         isLoading.setValue(true);
+        lastPrompt = AiService.buildDietPrompt(goal, kcal, allergies, preferences);
+        lastResponse = "";
 
-        dietRepository.getAiDietPlan(goal, kcal, allergies, new IDietRepository.GetDietPlanCallback() {
+        dietRepository.getAiDietPlan(goal, kcal, allergies, preferences, new IDietRepository.GetDietPlanCallback() {
             @Override
             public void onProgress(String chunk) {
                 callback.onProgress(chunk);
@@ -40,6 +50,7 @@ public class RequestViewModel extends ViewModel {
 
             @Override
             public void onComplete(String fullResult) {
+                lastResponse = fullResult;
                 isLoading.postValue(false);
                 callback.onComplete(fullResult);
                 callback.onComplete();
@@ -48,6 +59,38 @@ public class RequestViewModel extends ViewModel {
             @Override
             public void onSuccess(DietPlan dietPlan) {
                 // If needed, handle the DietPlan object here
+            }
+        });
+    }
+
+    public void submitFeedback(float rating, String comments) {
+        if (lastPrompt == null || lastResponse == null || lastResponse.isEmpty()) return;
+        
+        String userId = "anonymous";
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null) {
+            userId = user.getUid();
+        }
+
+        AiFeedback feedback = new AiFeedback(
+                lastPrompt,
+                lastResponse,
+                rating,
+                comments,
+                userId,
+                System.currentTimeMillis()
+        );
+
+        feedbackSubmitted.postValue(true);
+        dietRepository.saveFeedback(feedback, new IDietRepository.SaveFeedbackCallback() {
+            @Override
+            public void onSuccess() {
+                // Already posted success for better UX
+            }
+
+            @Override
+            public void onFailure(String error) {
+                errorMessage.postValue(error);
             }
         });
     }

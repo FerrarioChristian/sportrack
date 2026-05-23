@@ -4,6 +4,7 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
 stages:
+  - static_analysis
   - test
   - docs
   - build
@@ -20,6 +21,16 @@ cache:
   paths:
     - .gradle/wrapper
     - .gradle/caches
+
+static_analysis:
+  stage: static_analysis
+  script:
+    - ./gradlew lint checkstyle pmd
+  artifacts:
+    when: always
+    paths:
+      - "**/build/reports/"
+    expire_in: 1 week
 
 unit_tests:
   stage: test
@@ -70,3 +81,4 @@ create_release:
       links:
         - name: 'Scarica APK (Debug)'
           url: '${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_SHA}/download?job=build_apk'
+
