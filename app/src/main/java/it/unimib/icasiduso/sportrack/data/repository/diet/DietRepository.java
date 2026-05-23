@@ -3,12 +3,6 @@ package it.unimib.icasiduso.sportrack.data.repository.diet;
 import android.util.Log;
 
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import androidx.annotation.NonNull;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -23,7 +17,6 @@ import it.unimib.icasiduso.sportrack.data.repository.food.IMealPlanRepository;
 import it.unimib.icasiduso.sportrack.data.source.diet.GeminiCallback;
 import it.unimib.icasiduso.sportrack.data.source.diet.IDietDataSource;
 import it.unimib.icasiduso.sportrack.data.service.AiService;
-import it.unimib.icasiduso.sportrack.model.ai.AiFeedback;
 import it.unimib.icasiduso.sportrack.model.diet.DietPlan;
 import it.unimib.icasiduso.sportrack.model.food.Food;
 import it.unimib.icasiduso.sportrack.model.food.MealFood;
@@ -45,10 +38,10 @@ public class DietRepository implements IDietRepository {
     }
 
     @Override
-    public void getAiDietPlan(String goal, int kcal, List<String> allergies, List<String> preferences, GetDietPlanCallback callback) {
+    public void getAiDietPlan(String goal, int kcal, List<String> allergies, GetDietPlanCallback callback) {
         Log.d(TAG, "getAiDietPlan: Avvio generazione per " + goal + " (" + kcal + " kcal)");
 
-        String prompt = AiService.buildDietPrompt(goal, kcal, allergies, preferences);
+        String prompt = AiService.buildDietPrompt(goal, kcal, allergies);
 
         dietRemoteDataSource.generateDietPlan(prompt, new GeminiCallback() {
             @Override
@@ -100,9 +93,8 @@ public class DietRepository implements IDietRepository {
                     
                     schema.put("days", daysArraySchema);
 
-                    // Backend Validation: check against excluded allergies
                     AiResponseValidator.ValidationResult validationResult = 
-                            AiResponseValidator.validate(fullResult, schema, allergies);
+                            AiResponseValidator.validate(fullResult, schema);
 
                     if (validationResult.isSuccess()) {
                         String sanitizedJson = validationResult.getSanitizedData();
@@ -226,32 +218,5 @@ public class DietRepository implements IDietRepository {
     @Override
     public void deleteDietPlan(DietPlan dietPlan) {
         dietLocalDataSource.deleteDietPlan(dietPlan);
-    }
-
-    @Override
-    public void saveFeedback(AiFeedback feedback, SaveFeedbackCallback callback) {
-        String safeKey = feedback.getUserId() + "_" + Math.abs(feedback.getResponse().hashCode());
-        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("ai_feedbacks").child(safeKey);
-        feedback.setId(safeKey);
-        ref.setValue(feedback)
-                .addOnSuccessListener(aVoid -> callback.onSuccess())
-                .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
-    }
-
-    @Override
-    public void checkFeedbackExists(String userId, String serializedPlan, CheckFeedbackCallback callback) {
-        String safeKey = userId + "_" + Math.abs(serializedPlan.hashCode());
-        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("ai_feedbacks").child(safeKey);
-        ref.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                callback.onResult(snapshot.exists());
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                callback.onResult(false);
-            }
-        });
     }
 }

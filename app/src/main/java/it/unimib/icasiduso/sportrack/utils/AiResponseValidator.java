@@ -38,18 +38,10 @@ public class AiResponseValidator {
 
     /**
      * Validates and sanitizes the raw AI string.
+     * @param rawResponse The raw string from Gemini/LLM.
+     * @param schema A JSONObject representing expected keys and their types/nested structures.
      */
     public static ValidationResult validate(String rawResponse, JSONObject schema) {
-        return validate(rawResponse, schema, null);
-    }
-
-    /**
-     * Validates and sanitizes the raw AI string with safety checks.
-     * @param rawResponse The raw string from Gemini/LLM.
-     * @param schema A JSONObject representing expected keys and their types.
-     * @param forbiddenTerms A list of terms that should not appear in the food labels (safety check).
-     */
-    public static ValidationResult validate(String rawResponse, JSONObject schema, List<String> forbiddenTerms) {
         try {
             // 1. Hallucination Filter & Extraction
             String extractedJson = extractJson(rawResponse);
@@ -63,15 +55,6 @@ public class AiResponseValidator {
 
             JSONObject jsonObject = new JSONObject(extractedJson);
 
-            // 2. Safety Check (Forbidden Terms / Allergies)
-            if (forbiddenTerms != null && !forbiddenTerms.isEmpty()) {
-                String violation = checkSafetyViolations(jsonObject, forbiddenTerms);
-                if (violation != null) {
-                    return new ValidationResult(false, "Safety violation: Found '" + violation + "' in AI result despite exclusion request.", null);
-                }
-            }
-
-            // 3. Schema Validation
             String errorMessage = validateRecursive(jsonObject, schema);
             if (errorMessage != null) {
                 return new ValidationResult(false, errorMessage, null);
@@ -84,17 +67,6 @@ public class AiResponseValidator {
             Log.e(TAG, "Validation error: " + e.getMessage());
             return new ValidationResult(false, "Invalid JSON format: " + e.getMessage(), null);
         }
-    }
-
-    private static String checkSafetyViolations(JSONObject obj, List<String> forbiddenTerms) {
-        String fullContent = obj.toString().toLowerCase();
-        for (String term : forbiddenTerms) {
-            // Basic heuristic: check if the forbidden term (e.g., "Nuts") appears in the JSON content
-            if (fullContent.contains(term.toLowerCase())) {
-                return term;
-            }
-        }
-        return null;
     }
 
     private static String validateRecursive(JSONObject obj, JSONObject schema) throws JSONException {

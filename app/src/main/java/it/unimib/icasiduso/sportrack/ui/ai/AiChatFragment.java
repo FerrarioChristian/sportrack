@@ -1,14 +1,12 @@
 package it.unimib.icasiduso.sportrack.ui.ai;
 
 import android.os.Bundle;
-import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.chip.Chip;
@@ -30,13 +28,7 @@ public class AiChatFragment extends Fragment {
     private Button btnGenerate;
     private FrameLayout loadingOverlay;
     private Spinner spinnerGoal;
-    private ChipGroup chipGroupAllergies, chipGroupPreferences;
-    private View cardDisclaimer;
-    private View cardFeedback;
-    private RatingBar ratingBar;
-    private EditText etFeedbackComments;
-    private Button btnSubmitFeedback;
-    private Button btnCloseFeedback;
+    private ChipGroup chipGroupAllergies;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle s) {
@@ -58,13 +50,6 @@ public class AiChatFragment extends Fragment {
         loadingOverlay = view.findViewById(R.id.loading_overlay);
         spinnerGoal = view.findViewById(R.id.spinner_goal);
         chipGroupAllergies = view.findViewById(R.id.chip_group_allergies);
-        chipGroupPreferences = view.findViewById(R.id.chip_group_preferences);
-        cardDisclaimer = view.findViewById(R.id.card_disclaimer);
-        cardFeedback = view.findViewById(R.id.card_feedback);
-        ratingBar = view.findViewById(R.id.rating_bar);
-        etFeedbackComments = view.findViewById(R.id.et_feedback_comments);
-        btnSubmitFeedback = view.findViewById(R.id.btn_submit_feedback);
-        btnCloseFeedback = view.findViewById(R.id.btn_close_feedback);
 
         // 1. Feedback Real-time
         sliderCalories.addOnChangeListener((slider, value, fromUser) -> {
@@ -87,47 +72,12 @@ public class AiChatFragment extends Fragment {
             btnGenerate.setEnabled(!loading);
         });
 
-        viewModel.feedbackSubmitted.observe(getViewLifecycleOwner(), submitted -> {
-            if (submitted != null && submitted) {
-                Toast.makeText(getContext(), "Thank you for your feedback!", Toast.LENGTH_SHORT).show();
-                cardFeedback.setVisibility(View.GONE);
-                viewModel.feedbackSubmitted.setValue(false); // Reset
-            }
-        });
-
-        viewModel.errorMessage.observe(getViewLifecycleOwner(), errorMsg -> {
-            if (errorMsg != null && !errorMsg.isEmpty()) {
-                Toast.makeText(getContext(), "Error: " + errorMsg, Toast.LENGTH_SHORT).show();
-                viewModel.errorMessage.setValue(""); // Reset
-            }
-        });
-
-        cardDisclaimer.setOnClickListener(v -> showFullDisclaimer());
-
-        btnSubmitFeedback.setOnClickListener(v -> {
-            float rating = ratingBar.getRating();
-            String comments = etFeedbackComments.getText() != null ? etFeedbackComments.getText().toString() : "";
-            if (rating == 0) {
-                Toast.makeText(getContext(), "Please provide a rating", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            viewModel.submitFeedback(rating, comments);
-        });
-
-        btnCloseFeedback.setOnClickListener(v -> {
-            cardFeedback.setVisibility(View.GONE);
-        });
-
         btnGenerate.setOnClickListener(v -> {
             tvResult.setText("");
-            cardFeedback.setVisibility(View.GONE);
-            ratingBar.setRating(0);
-            etFeedbackComments.setText("");
             viewModel.startGeneration(
                     spinnerGoal.getSelectedItem().toString(),
                     (int) sliderCalories.getValue(),
-                    getSelectedItems(chipGroupAllergies),
-                    getSelectedItems(chipGroupPreferences),
+                    getSelectedAllergies(),
                     new GeminiCallback() {
                         @Override
                         public void onProgress(String chunk) {
@@ -150,31 +100,17 @@ public class AiChatFragment extends Fragment {
 
                         @Override
                         public void onComplete(String fullResult) {
-                            if (getActivity() != null) {
-                                getActivity().runOnUiThread(() -> cardFeedback.setVisibility(View.VISIBLE));
-                            }
                         }
                     }
             );
         });
     }
 
-    private void showFullDisclaimer() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.ai_disclaimer_title)
-                .setMessage(Html.fromHtml(getString(R.string.ai_disclaimer_full), Html.FROM_HTML_MODE_LEGACY))
-                .setPositiveButton(R.string.confirm, null)
-                .show();
-    }
-
-    private List<String> getSelectedItems(ChipGroup chipGroup) {
+    private List<String> getSelectedAllergies() {
         List<String> list = new ArrayList<>();
-        for (int i = 0; i < chipGroup.getChildCount(); i++) {
-            View child = chipGroup.getChildAt(i);
-            if (child instanceof Chip) {
-                Chip chip = (Chip) child;
-                if (chip.isChecked()) list.add(chip.getText().toString());
-            }
+        for (int i = 0; i < chipGroupAllergies.getChildCount(); i++) {
+            Chip chip = (Chip) chipGroupAllergies.getChildAt(i);
+            if (chip.isChecked()) list.add(chip.getText().toString());
         }
         return list;
     }

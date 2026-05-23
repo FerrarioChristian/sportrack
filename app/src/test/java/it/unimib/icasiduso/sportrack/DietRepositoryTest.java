@@ -67,9 +67,8 @@ public class DietRepositoryTest {
         String goal = "Lose weight";
         int kcal = 2000;
         List<String> allergies = new ArrayList<>();
-        List<String> preferences = new ArrayList<>();
 
-        dietRepository.getAiDietPlan(goal, kcal, allergies, preferences, callback);
+        dietRepository.getAiDietPlan(goal, kcal, allergies, callback);
 
         verify(remoteDataSource).generateDietPlan(anyString(), any(GeminiCallback.class));
     }
@@ -79,10 +78,9 @@ public class DietRepositoryTest {
         String goal = "Lose weight";
         int kcal = 2000;
         List<String> allergies = new ArrayList<>();
-        List<String> preferences = new ArrayList<>();
         String validJson = "{\"goal\":\"Lose weight\",\"daily_calories\":2000,\"days\":[]}";
 
-        dietRepository.getAiDietPlan(goal, kcal, allergies, preferences, callback);
+        dietRepository.getAiDietPlan(goal, kcal, allergies, callback);
 
         ArgumentCaptor<GeminiCallback> captor = ArgumentCaptor.forClass(GeminiCallback.class);
         verify(remoteDataSource).generateDietPlan(anyString(), captor.capture());
