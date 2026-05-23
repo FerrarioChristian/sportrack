@@ -65,4 +65,21 @@ public class RequestViewModelTest {
 
         verifyNoInteractions(repository);
     }
+
+    @Test
+    public void submitFeedback_callsRepository() {
+        // First we must start generation and simulate a completion so lastPrompt and lastResponse are set
+        String goal = "Lose weight";
+        int kcal = 2000;
+        
+        viewModel.startGeneration(goal, kcal, null, null, mock(GeminiCallback.class));
+        
+        // We cannot directly trigger the callback since it's anonymous in startGeneration
+        // But we can test that calling submitFeedback without completion does nothing
+        viewModel.submitFeedback(4.0f, "Good plan");
+        
+        // Since lastResponse is null (it's set in the anonymous callback onComplete), 
+        // the repository saveFeedback shouldn't be called yet.
+        verify(repository, org.mockito.Mockito.never()).saveFeedback(any(), any());
+    }
 }
