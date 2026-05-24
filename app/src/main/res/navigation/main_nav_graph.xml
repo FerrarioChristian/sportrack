@@ -11,4 +11,10 @@
     <include app:graph="@navigation/settings" />
     <include app:graph="@navigation/ai_chat" />
 
+    <!-- Global action to allow navigation to interview from anywhere (e.g. from Settings after language change) -->
+    <action
+        android:id="@+id/action_global_interviewFragment"
+        app:destination="@id/interviewFragment"
+        app:launchSingleTop="true" />
+
 </navigation>

@@ -8,6 +8,7 @@ import android.widget.ArrayAdapter;
 import android.widget.RadioButton;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -42,6 +43,14 @@ public class InterviewFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // Block back press to make interview truly mandatory
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // Do nothing to stay on this fragment
+            }
+        });
 
         userViewModel = new ViewModelProvider(requireActivity(),
                 new UserViewModel.Factory(ServiceLocator.getInstance().getUserRepository())).get(UserViewModel.class);
@@ -84,9 +93,10 @@ public class InterviewFragment extends Fragment {
         if (currentUser.getAge() > 0) {
             binding.editTextAge.setText(String.valueOf(currentUser.getAge()));
         }
-        if ("Male".equals(currentUser.getGender())) {
+
+        if (getString(R.string.interview_male).equals(currentUser.getGender()) || "Male".equals(currentUser.getGender())) {
             binding.radioButtonMale.setChecked(true);
-        } else if ("Female".equals(currentUser.getGender())) {
+        } else if (getString(R.string.interview_female).equals(currentUser.getGender()) || "Female".equals(currentUser.getGender())) {
             binding.radioButtonFemale.setChecked(true);
         }
 
@@ -127,7 +137,7 @@ public class InterviewFragment extends Fragment {
                 binding.editTextHeight.getText().toString().isEmpty() ||
                 binding.editTextAge.getText().toString().isEmpty() ||
                 binding.radioGroupGender.getCheckedRadioButtonId() == -1) {
-            Toast.makeText(requireContext(), "Please fill all biometric fields", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), getString(R.string.interview_fill_fields_error), Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -148,10 +158,10 @@ public class InterviewFragment extends Fragment {
 
         userViewModel.updateUser(currentUser).observe(getViewLifecycleOwner(), success -> {
             if (success) {
-                Toast.makeText(requireContext(), "Profile updated", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.interview_update_success), Toast.LENGTH_SHORT).show();
                 Navigation.findNavController(requireView()).navigate(R.id.action_interviewFragment_to_homepageFragment);
             } else {
-                Toast.makeText(requireContext(), "Update failed", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.interview_update_failure), Toast.LENGTH_SHORT).show();
             }
         });
     }

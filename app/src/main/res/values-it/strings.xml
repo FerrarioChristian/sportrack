@@ -147,4 +147,41 @@
     <string name="ai_disclaimer_title">Disclaimer contenuti AI</string>
     <string name="ai_disclaimer_short">I contenuti generati dall\'AI possono essere imprecisi. Non sostituiscono il parere di un professionista.</string>
     <string name="ai_disclaimer_full">I dati nutrizionali e le immagini generati dall\'AI sono solo a scopo informativo e possono contenere errori. Questo non deve sostituire il parere medico o nutrizionale professionale. \n\n&lt;b>AVVERTENZA ALLERGIE:&lt;/b> Gli utenti con allergie gravi devono verificare manualmente tutti gli ingredienti, indipendentemente dall\'output dell\'app.</string>
+
+    <!-- Interview strings -->
+    <string name="interview_title">Intervista Utente</string>
+    <string name="interview_goals_prompt">Raccontaci i tuoi obiettivi</string>
+    <string name="interview_activity_level">Livello di Attività</string>
+    <string name="interview_weight_hint">Peso (kg)</string>
+    <string name="interview_height_hint">Altezza (cm)</string>
+    <string name="interview_age_hint">Età</string>
+    <string name="interview_gender">Genere</string>
+    <string name="interview_male">Uomo</string>
+    <string name="interview_female">Donna</string>
+    <string name="interview_submit">Invia</string>
+    <string name="interview_fill_fields_error">Per favore compila tutti i campi biometrici</string>
+    <string name="interview_update_success">Profilo aggiornato</string>
+    <string name="interview_update_failure">Aggiornamento fallito</string>
+
+    <string-array name="goals_array">
+        <item>Perdita di peso</item>
+        <item>Guadagno muscolare</item>
+        <item>Mantenimento</item>
+        <item>Migliorare il fitness</item>
+    </string-array>
+
+    <string-array name="activity_levels_array">
+        <item>Sedentario</item>
+        <item>Leggermente attivo</item>
+        <item>Moderatamente attivo</item>
+        <item>Molto attivo</item>
+        <item>Extra attivo</item>
+    </string-array>
+
+    <string-array name="diet_goals">
+        <item>Perdita di peso</item>
+        <item>Mantenimento</item>
+        <item>Aumento massa muscolare</item>
+        <item>Definizione</item>
+    </string-array>
 </resources>

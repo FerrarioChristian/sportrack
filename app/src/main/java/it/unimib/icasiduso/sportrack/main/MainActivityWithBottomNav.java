@@ -8,6 +8,7 @@ import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
@@ -78,16 +79,16 @@ public class MainActivityWithBottomNav extends AppCompatActivity {
     private void checkInterviewRequirement(String userId) {
         userViewModel.getUserProfile(userId).observe(this, user -> {
             if (user != null) {
-                long lastInterview = user.getLastInterviewDate();
-                long currentTime = System.currentTimeMillis();
-                long diff = currentTime - lastInterview;
-                long days = diff / Constants.MILLISECONDS_IN_DAY;
-
-                if (lastInterview == 0 || days >= Constants.INTERVIEW_THRESHOLD_DAYS) {
+                if (userViewModel.shouldShowInterview(user)) {
                     // Evita loop di navigazione se siamo già nel frammento dell'intervista
-                    if (navController.getCurrentDestination() != null && 
-                        navController.getCurrentDestination().getId() != R.id.interviewFragment) {
-                        navController.navigate(android.net.Uri.parse("sportrack://interview"));
+                    NavDestination currentDestination = navController.getCurrentDestination();
+                    if (currentDestination != null && currentDestination.getId() != R.id.interviewFragment) {
+                        try {
+                            // Use global action if possible, fallback to direct ID
+                            navController.navigate(R.id.action_global_interviewFragment);
+                        } catch (IllegalArgumentException e) {
+                            navController.navigate(R.id.interviewFragment);
+                        }
                     }
                 }
             }
