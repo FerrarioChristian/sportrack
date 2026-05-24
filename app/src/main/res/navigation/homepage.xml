@@ -20,6 +20,7 @@
         android:name="it.unimib.icasiduso.sportrack.ui.InterviewFragment"
         android:label="fragment_interview"
         tools:layout="@layout/fragment_interview">
+        <deepLink app:uri="sportrack://interview" />
         <action
             android:id="@+id/action_interviewFragment_to_homepageFragment"
             app:destination="@id/homepageFragment"

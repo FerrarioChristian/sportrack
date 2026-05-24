@@ -87,7 +87,7 @@ public class MainActivityWithBottomNav extends AppCompatActivity {
                     // Evita loop di navigazione se siamo già nel frammento dell'intervista
                     if (navController.getCurrentDestination() != null && 
                         navController.getCurrentDestination().getId() != R.id.interviewFragment) {
-                        navController.navigate(R.id.interviewFragment);
+                        navController.navigate(android.net.Uri.parse("sportrack://interview"));
                     }
                 }
             }

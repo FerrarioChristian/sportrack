@@ -88,6 +88,10 @@ public class MealPlanFragment extends Fragment implements MealPlanRecyclerViewAd
 
         binding.newMealPlanFAB.setOnClickListener(v -> showNewMealPlanDialog());
 
+        binding.buttonAiChat.setOnClickListener(v -> 
+            Navigation.findNavController(view).navigate(R.id.ai_chat)
+        );
+
         ItemTouchHelper itemTouchHelper = new ItemTouchHelper(simpleCallback);
         itemTouchHelper.attachToRecyclerView(binding.recyclerviewMealPlanList);
     }
