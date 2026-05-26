@@ -117,6 +117,11 @@ public class RequestViewModel extends ViewModel {
         fetchDietPlans(); // Refresh list
     }
 
+    public void saveImportedDietPlan(DietPlan dietPlan) {
+        dietRepository.saveDietPlan(dietPlan);
+        fetchDietPlans(); // Refresh list
+    }
+
     public static class Factory implements ViewModelProvider.Factory {
         private final IDietRepository repository;
 

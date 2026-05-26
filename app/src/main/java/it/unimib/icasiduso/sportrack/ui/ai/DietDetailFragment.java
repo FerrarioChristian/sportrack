@@ -51,6 +51,15 @@ public class DietDetailFragment extends Fragment {
     private Button btnSubmitFeedback;
     private Button btnCloseFeedback;
     private DietPlan currentDietPlan;
+    
+    private final androidx.activity.result.ActivityResultLauncher<String> exportLauncher = registerForActivityResult(
+            new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+            uri -> {
+                if (uri != null) {
+                    savePlanToUri(uri);
+                }
+            }
+    );
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -83,6 +92,8 @@ public class DietDetailFragment extends Fragment {
         binding.rvDietFoods.setAdapter(adapter);
 
         binding.btnDisclaimerInfo.setOnClickListener(v -> showFullDisclaimer());
+        
+        binding.btnSharePlan.setOnClickListener(v -> shareDietPlan());
 
         IDietRepository repository = ServiceLocator.getInstance().getDietRepository();
 
@@ -255,6 +266,83 @@ public class DietDetailFragment extends Fragment {
                     });
                 }
             }
+        }
+    }
+
+    private void shareDietPlan() {
+        if (currentDietPlan == null) {
+            Toast.makeText(getContext(), "Plan not loaded yet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String[] options = {"Share via App", "Save to Device"};
+        new AlertDialog.Builder(requireContext())
+            .setTitle("Export Plan")
+            .setItems(options, (dialog, which) -> {
+                if (which == 0) {
+                    executeShareAction();
+                } else if (which == 1) {
+                    String title = currentDietPlan.getGoal().replaceAll("[^a-zA-Z0-9]+", "_").toLowerCase();
+                    exportLauncher.launch("diet_plan_" + title + ".json");
+                }
+            })
+            .show();
+    }
+    
+    private void savePlanToUri(android.net.Uri uri) {
+        if (currentDietPlan == null) return;
+        try {
+            JSONObject exportJson = new JSONObject();
+            exportJson.put("goal", currentDietPlan.getGoal());
+            exportJson.put("calories", currentDietPlan.getCalories());
+            exportJson.put("serializedPlan", currentDietPlan.getSerializedPlan());
+            
+            java.io.OutputStream out = requireContext().getContentResolver().openOutputStream(uri);
+            if (out != null) {
+                out.write(exportJson.toString(4).getBytes());
+                out.close();
+                Toast.makeText(getContext(), "Plan saved to device!", Toast.LENGTH_SHORT).show();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error saving plan to file", e);
+            Toast.makeText(getContext(), "Failed to save plan", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void executeShareAction() {
+        try {
+            // Create JSON export object without sensitive info (like exact date or id, just plan details)
+            JSONObject exportJson = new JSONObject();
+            exportJson.put("goal", currentDietPlan.getGoal());
+            exportJson.put("calories", currentDietPlan.getCalories());
+            exportJson.put("serializedPlan", currentDietPlan.getSerializedPlan());
+
+            // Write to cache
+            java.io.File cachePath = new java.io.File(requireContext().getCacheDir(), "plans");
+            cachePath.mkdirs();
+            java.io.File file = new java.io.File(cachePath, "diet_plan.json");
+            java.io.FileOutputStream stream = new java.io.FileOutputStream(file);
+            stream.write(exportJson.toString(4).getBytes());
+            stream.close();
+
+            // Get URI using FileProvider
+            android.net.Uri contentUri = androidx.core.content.FileProvider.getUriForFile(
+                    requireContext(),
+                    requireContext().getApplicationContext().getPackageName() + ".fileprovider",
+                    file);
+
+            // Trigger Share Intent
+            android.content.Intent shareIntent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            shareIntent.setType("application/json");
+            shareIntent.putExtra(android.content.Intent.EXTRA_STREAM, contentUri);
+            shareIntent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            startActivity(android.content.Intent.createChooser(shareIntent, "Share Diet Plan"));
+            Toast.makeText(getContext(), "Exporting...", Toast.LENGTH_SHORT).show();
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error exporting plan", e);
+            Toast.makeText(getContext(), "Failed to export plan", Toast.LENGTH_SHORT).show();
         }
     }
 
