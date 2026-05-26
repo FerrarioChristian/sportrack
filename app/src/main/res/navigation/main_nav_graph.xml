@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main_nav_graph"
     app:startDestination="@id/homepage">
 
@@ -10,5 +11,24 @@
     <include app:graph="@navigation/nutrition" />
     <include app:graph="@navigation/settings" />
     <include app:graph="@navigation/ai_chat" />
+
+    <!-- Mandatory interview fragment definition -->
+    <fragment
+        android:id="@+id/interviewFragment"
+        android:name="it.unimib.icasiduso.sportrack.ui.InterviewFragment"
+        android:label="fragment_interview"
+        tools:layout="@layout/fragment_interview">
+        <action
+            android:id="@+id/action_interviewFragment_to_homepageFragment"
+            app:destination="@id/homepage"
+            app:popUpTo="@id/main_nav_graph"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Global action to allow navigation to interview from anywhere (e.g. from Settings after language change) -->
+    <action
+        android:id="@+id/action_global_interviewFragment"
+        app:destination="@id/interviewFragment"
+        app:launchSingleTop="true" />
 
 </navigation>

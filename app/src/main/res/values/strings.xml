@@ -154,18 +154,17 @@
     <string name="ai_disclaimer_full">AI-generated nutritional data and images are for informational purposes only and may contain errors. This should not replace professional medical or nutritional advice. \n\n&lt;b>ALLERGY WARNING:&lt;/b> Users with severe allergies must manually verify all ingredients regardless of the app\'s output.</string>
 
     <!-- Interview strings -->
-    <string-array name="goals_array">
-        <item>Weight Loss</item>
-        <item>Muscle Gain</item>
-        <item>Maintenance</item>
-        <item>Improve Fitness</item>
-    </string-array>
-
-    <string-array name="activity_levels_array">
-        <item>Sedentary</item>
-        <item>Lightly Active</item>
-        <item>Moderately Active</item>
-        <item>Very Active</item>
-        <item>Extra Active</item>
-    </string-array>
+    <string name="interview_title">User Interview</string>
+    <string name="interview_goals_prompt">Tell us about your goals</string>
+    <string name="interview_activity_level">Activity Level</string>
+    <string name="interview_weight_hint">Weight (kg)</string>
+    <string name="interview_height_hint">Height (cm)</string>
+    <string name="interview_age_hint">Age</string>
+    <string name="interview_gender">Gender</string>
+    <string name="interview_male">Male</string>
+    <string name="interview_female">Female</string>
+    <string name="interview_submit">Submit</string>
+    <string name="interview_fill_fields_error">Please fill all biometric fields</string>
+    <string name="interview_update_success">Profile updated</string>
+    <string name="interview_update_failure">Update failed</string>
 </resources>
