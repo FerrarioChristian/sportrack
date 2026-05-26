@@ -15,8 +15,14 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import org.json.JSONObject;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.BufferedReader;
 
 import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.adapters.DietRecyclerViewAdapter;
@@ -32,6 +38,15 @@ public class DietHistoryFragment extends Fragment implements DietRecyclerViewAda
     private RecyclerView recyclerView;
     private TextView tvEmpty;
     private ProgressBar progressBar;
+    
+    private final ActivityResultLauncher<String[]> importLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                if (uri != null) {
+                    importDietPlanFromUri(uri);
+                }
+            }
+    );
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -49,12 +64,14 @@ public class DietHistoryFragment extends Fragment implements DietRecyclerViewAda
         tvEmpty = view.findViewById(R.id.tv_empty_history);
         progressBar = view.findViewById(R.id.pb_history);
         FloatingActionButton fab = view.findViewById(R.id.fab_new_diet);
+        FloatingActionButton fabImport = view.findViewById(R.id.fab_import_diet);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new DietRecyclerViewAdapter(this);
         recyclerView.setAdapter(adapter);
 
         fab.setOnClickListener(v -> Navigation.findNavController(view).navigate(R.id.action_dietHistoryFragment_to_aiChatFragment));
+        fabImport.setOnClickListener(v -> importLauncher.launch(new String[]{"application/json"}));
 
         viewModel.dietPlans.observe(getViewLifecycleOwner(), plans -> {
             if (plans == null || plans.isEmpty()) {
@@ -70,6 +87,35 @@ public class DietHistoryFragment extends Fragment implements DietRecyclerViewAda
         viewModel.isLoading.observe(getViewLifecycleOwner(), loading -> progressBar.setVisibility(loading ? View.VISIBLE : View.GONE));
 
         viewModel.fetchDietPlans();
+    }
+    
+    private void importDietPlanFromUri(android.net.Uri uri) {
+        try (InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
+             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+             
+            StringBuilder stringBuilder = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                stringBuilder.append(line);
+            }
+            
+            JSONObject json = new JSONObject(stringBuilder.toString());
+            String goal = json.optString("goal", "Imported Plan");
+            int calories = json.optInt("calories", 0);
+            String serializedPlan = json.optString("serializedPlan", "");
+            
+            if (!serializedPlan.isEmpty()) {
+                DietPlan newPlan = new DietPlan(goal, calories, serializedPlan);
+                viewModel.saveImportedDietPlan(newPlan);
+                Toast.makeText(getContext(), "Plan imported successfully!", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(getContext(), "Invalid plan format", Toast.LENGTH_SHORT).show();
+            }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            Toast.makeText(getContext(), "Failed to import plan", Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override
