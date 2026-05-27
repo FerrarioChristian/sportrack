@@ -21,6 +21,7 @@ public class RequestViewModel extends ViewModel {
     public final MutableLiveData<List<DietPlan>> dietPlans = new MutableLiveData<>();
     public final MutableLiveData<String> errorMessage = new MutableLiveData<>();
     public final MutableLiveData<Boolean> feedbackSubmitted = new MutableLiveData<>();
+    public final MutableLiveData<DietPlan> generatedDietPlan = new MutableLiveData<>();
 
     private String lastPrompt;
     private String lastResponse;
@@ -58,7 +59,7 @@ public class RequestViewModel extends ViewModel {
 
             @Override
             public void onSuccess(DietPlan dietPlan) {
-                // If needed, handle the DietPlan object here
+                generatedDietPlan.postValue(dietPlan);
             }
         });
     }
