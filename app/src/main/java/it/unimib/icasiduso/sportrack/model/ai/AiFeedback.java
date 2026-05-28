@@ -1,5 +1,9 @@
 package it.unimib.icasiduso.sportrack.model.ai;
 
+/**
+ * POJO representing user feedback on an AI-generated diet plan.
+ * Used to store ratings and comments in the database for future model fine-tuning or analytics.
+ */
 public class AiFeedback {
     private String id;
     private String prompt;

@@ -22,7 +22,12 @@
         android:id="@+id/aiChatFragment"
         android:name="it.unimib.icasiduso.sportrack.ui.ai.AiChatFragment"
         android:label="@string/ai_diet_title"
-        tools:layout="@layout/fragment_ai_chat" />
+        tools:layout="@layout/fragment_ai_chat">
+        <action
+            android:id="@+id/action_aiChatFragment_to_dietDetailFragment"
+            app:destination="@id/dietDetailFragment"
+            app:popUpTo="@id/dietHistoryFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/dietDetailFragment"

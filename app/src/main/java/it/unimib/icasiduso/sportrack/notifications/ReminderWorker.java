@@ -12,6 +12,10 @@ import androidx.work.WorkerParameters;
 import java.util.Calendar;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Background worker responsible for executing scheduled notifications (Meals, Workouts, Goals).
+ * Uses Android's WorkManager to guarantee execution even if the app is closed or the device reboots.
+ */
 public class ReminderWorker extends Worker {
 
     public static final String WORKER_TYPE_KEY = "worker_type";
@@ -23,6 +27,12 @@ public class ReminderWorker extends Worker {
         super(context, workerParams);
     }
 
+    /**
+     * Executes the background task. Checks user preferences to verify if the notification
+     * is still enabled before dispatching it, and schedules the next occurrence.
+     *
+     * @return {@link Result#success()} if the task ran without crashing.
+     */
     @NonNull
     @Override
     public Result doWork() {
@@ -65,6 +75,14 @@ public class ReminderWorker extends Worker {
         return Result.success();
     }
 
+    /**
+     * Schedules the next exact execution for this type of reminder.
+     * Calculates the time delay from now until the specified target time.
+     *
+     * @param context The application context.
+     * @param type The type of worker (e.g. {@link #TYPE_MEAL}).
+     * @param timeString The target time in "HH:MM" format.
+     */
     public static void scheduleNext(Context context, String type, String timeString) {
         String[] parts = timeString.split(":");
         int hour = Integer.parseInt(parts[0]);

@@ -18,6 +18,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Test class for {@link AiResponseValidator}.
+ * This suite demonstrates defensive programming by validating how the system handles
+ * unpredictable, malformed, or unsafe AI outputs.
+ */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28}, application = android.app.Application.class)
 public class AiResponseValidatorTest {
@@ -38,6 +43,10 @@ public class AiResponseValidatorTest {
         basicSchema.put("days", daysSchema);
     }
 
+    /**
+     * Verifies that a valid JSON embedded within conversational text is correctly
+     * extracted, parsed, and validated against the expected schema.
+     */
     @Test
     public void validate_validJsonInText_returnsSuccess() {
         String raw = "Sure, here is your plan: { \"goal\": \"Weight Loss\", \"daily_calories\": 1500, \"days\": [ { \"day\": \"Monday\" } ] } Hope it helps!";
@@ -48,6 +57,10 @@ public class AiResponseValidatorTest {
         assertTrue(result.getSanitizedData().contains("Weight Loss"));
     }
 
+    /**
+     * Ensures that safety constraints are enforced by checking if the AI output
+     * contains any forbidden terms (e.g., allergies or safety blacklists).
+     */
     @Test
     public void validate_forbiddenTerms_returnsFailure() {
         String raw = "{ \"goal\": \"Weight Loss\", \"daily_calories\": 1500, \"days\": [ { \"day\": \"Peanut Butter Monday\" } ] }";
@@ -78,6 +91,10 @@ public class AiResponseValidatorTest {
         assertTrue(result.getMessage().contains("Missing Key: daily_calories"));
     }
 
+    /**
+     * Checks how the system handles AI "hallucinations" where no JSON payload
+     * is provided in the response text.
+     */
     @Test
     public void validate_hallucinationWithNoJson_returnsFailure() {
         String raw = "As an AI, I suggest you eat healthy but I cannot provide a JSON.";
