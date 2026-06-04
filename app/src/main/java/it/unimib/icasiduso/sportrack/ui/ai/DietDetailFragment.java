@@ -269,6 +269,10 @@ public class DietDetailFragment extends Fragment {
         }
     }
 
+    /**
+     * Handles the user action to share or export the current Diet Plan.
+     * Presents a dialog allowing the user to either share via other apps or save directly to the device.
+     */
     private void shareDietPlan() {
         if (currentDietPlan == null) {
             Toast.makeText(getContext(), "Plan not loaded yet", Toast.LENGTH_SHORT).show();
@@ -289,6 +293,12 @@ public class DietDetailFragment extends Fragment {
             .show();
     }
     
+    /**
+     * Exports the diet plan to a specified URI on the user's device (e.g., Downloads folder).
+     * Serializes only the non-sensitive metadata and the raw plan JSON.
+     *
+     * @param uri The destination URI obtained via Storage Access Framework.
+     */
     private void savePlanToUri(android.net.Uri uri) {
         if (currentDietPlan == null) return;
         try {
@@ -309,6 +319,10 @@ public class DietDetailFragment extends Fragment {
         }
     }
 
+    /**
+     * Packages the diet plan into a temporary cache file and triggers an ACTION_SEND Intent.
+     * Uses FileProvider to securely share the local cache file with other applications.
+     */
     private void executeShareAction() {
         try {
             // Create JSON export object without sensitive info (like exact date or id, just plan details)

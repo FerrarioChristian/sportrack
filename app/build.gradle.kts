@@ -7,6 +7,7 @@ plugins {
     id("org.jetbrains.dokka")
     id("checkstyle")
     id("pmd")
+    id("jacoco")
 }
 android {
     namespace = "it.unimib.icasiduso.sportrack"
@@ -54,6 +55,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        debug {
+            enableUnitTestCoverage = true
         }
     }
     compileOptions {
@@ -151,6 +155,7 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.11.0")
     testImplementation("org.mockito:mockito-inline:5.2.0")
     testImplementation("androidx.arch.core:core-testing:2.2.0")
+    testImplementation("androidx.work:work-testing:$workVersion")
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
@@ -175,4 +180,15 @@ tasks.withType<org.jetbrains.dokka.gradle.DokkaTask>().configureEach {
             noAndroidSdkLink.set(false)
         }
     }
+}
+
+jacoco {
+    toolVersion = "0.8.11"
+}
+
+// Map the user requested task to the built-in Android coverage task
+tasks.register("testDebugUnitTestCoverage") {
+    dependsOn("createDebugUnitTestCoverageReport")
+    group = "Reporting"
+    description = "Alias for createDebugUnitTestCoverageReport"
 }
