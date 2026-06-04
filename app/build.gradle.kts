@@ -5,6 +5,9 @@ plugins {
     id("com.google.gms.google-services")
     id("androidx.navigation.safeargs")
     id("org.jetbrains.dokka")
+    id("checkstyle")
+    id("pmd")
+    id("jacoco")
 }
 android {
     namespace = "it.unimib.icasiduso.sportrack"
@@ -19,16 +22,29 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        val properties = gradleLocalProperties(rootDir, providers)
         resValue(
             "string",
             "api_key",
-            gradleLocalProperties(rootDir, providers).getProperty("api_key")
+            properties.getProperty("api_key") ?: ""
+        )
+
+        resValue(
+            "string",
+            "google_search_api_key",
+            properties.getProperty("google_search_api_key") ?: ""
+        )
+
+        resValue(
+            "string",
+            "google_search_cx",
+            properties.getProperty("google_search_cx") ?: ""
         )
 
         resValue(
             "bool",
             "debug_mode",
-            gradleLocalProperties(rootDir, providers).getProperty("debug_mode")
+            properties.getProperty("debug_mode") ?: "false"
         )
     }
 
@@ -39,6 +55,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        debug {
+            enableUnitTestCoverage = true
         }
     }
     compileOptions {
@@ -55,6 +74,40 @@ android {
             isIncludeAndroidResources = true
         }
     }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+        xmlReport = true
+        htmlReport = true
+    }
+}
+
+configure<CheckstyleExtension> {
+    toolVersion = "10.12.5"
+    configFile = file("${project.rootDir}/config/checkstyle/checkstyle.xml")
+    isIgnoreFailures = true
+}
+
+tasks.register<Checkstyle>("checkstyle") {
+    description = "Runs Checkstyle"
+    group = "verification"
+    source("src/main/java")
+    include("**/*.java")
+    classpath = files()
+}
+
+configure<PmdExtension> {
+    toolVersion = "7.0.0"
+    isIgnoreFailures = true
+    ruleSetFiles = files("${project.rootDir}/config/pmd/ruleset.xml")
+}
+
+tasks.register<Pmd>("pmd") {
+    description = "Runs PMD"
+    group = "verification"
+    source("src/main/java")
+    include("**/*.java")
 }
 
 dependencies {
@@ -62,6 +115,9 @@ dependencies {
     val navVersion = "2.7.7"
     implementation("androidx.navigation:navigation-fragment:$navVersion")
     implementation("androidx.navigation:navigation-ui:$navVersion")
+
+    val workVersion = "2.9.0"
+    implementation("androidx.work:work-runtime:$workVersion")
 
 
     val roomVersion = "2.6.1"
@@ -98,6 +154,8 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("org.mockito:mockito-core:5.11.0")
     testImplementation("org.mockito:mockito-inline:5.2.0")
+    testImplementation("androidx.arch.core:core-testing:2.2.0")
+    testImplementation("androidx.work:work-testing:$workVersion")
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
@@ -122,4 +180,15 @@ tasks.withType<org.jetbrains.dokka.gradle.DokkaTask>().configureEach {
             noAndroidSdkLink.set(false)
         }
     }
+}
+
+jacoco {
+    toolVersion = "0.8.11"
+}
+
+// Map the user requested task to the built-in Android coverage task
+tasks.register("testDebugUnitTestCoverage") {
+    dependsOn("createDebugUnitTestCoverageReport")
+    group = "Reporting"
+    description = "Alias for createDebugUnitTestCoverageReport"
 }

@@ -3,10 +3,12 @@ package it.unimib.icasiduso.sportrack.main;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
@@ -21,9 +23,13 @@ import it.unimib.icasiduso.sportrack.data.repository.exercise.IExerciseRepositor
 import it.unimib.icasiduso.sportrack.utils.Constants;
 import it.unimib.icasiduso.sportrack.utils.ServiceLocator;
 import it.unimib.icasiduso.sportrack.viewmodel.ExerciseViewModel;
+import it.unimib.icasiduso.sportrack.viewmodel.UserViewModel;
 
 public class MainActivityWithBottomNav extends AppCompatActivity {
     private static final String TAG = MainActivityWithBottomNav.class.getSimpleName();
+    private NavController navController;
+    private BottomNavigationView bottomNav;
+    private UserViewModel userViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,14 +41,13 @@ public class MainActivityWithBottomNav extends AppCompatActivity {
         downloadExercises();
 
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-
         checkSession(currentUser);
 
         NavHostFragment navHostFragment =
                 (NavHostFragment) getSupportFragmentManager().findFragmentById(
                 R.id.nav_host_fragment);
-        NavController navController = Objects.requireNonNull(navHostFragment).getNavController();
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
+        navController = Objects.requireNonNull(navHostFragment).getNavController();
+        bottomNav = findViewById(R.id.bottom_navigation);
 
         bottomNav.setOnItemReselectedListener(item -> {
             int id = item.getItemId();
@@ -54,11 +59,45 @@ public class MainActivityWithBottomNav extends AppCompatActivity {
         });
 
         NavigationUI.setupWithNavController(bottomNav, navController);
+
+        userViewModel = new ViewModelProvider(this,
+                new UserViewModel.Factory(ServiceLocator.getInstance().getUserRepository())).get(UserViewModel.class);
+
+        if (currentUser != null) {
+            checkInterviewRequirement(currentUser.getUid());
+        }
+
+        navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+            if (destination.getId() == R.id.interviewFragment) {
+                bottomNav.setVisibility(View.GONE);
+            } else {
+                bottomNav.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+    private void checkInterviewRequirement(String userId) {
+        userViewModel.getUserProfile(userId).observe(this, user -> {
+            if (user != null) {
+                if (userViewModel.shouldShowInterview(user)) {
+                    // Evita loop di navigazione se siamo già nel frammento dell'intervista
+                    NavDestination currentDestination = navController.getCurrentDestination();
+                    if (currentDestination != null && currentDestination.getId() != R.id.interviewFragment) {
+                        try {
+                            // Use global action if possible, fallback to direct ID
+                            navController.navigate(R.id.action_global_interviewFragment);
+                        } catch (IllegalArgumentException e) {
+                            navController.navigate(R.id.interviewFragment);
+                        }
+                    }
+                }
+            }
+        });
     }
 
     private void checkSession(FirebaseUser currentUser) {
         if (currentUser == null) {
-            Intent intent = new Intent(this, MainActivityWithBottomNav.class);
+            Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
             finish();
         }

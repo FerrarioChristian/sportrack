@@ -3,6 +3,12 @@ package it.unimib.icasiduso.sportrack.data.repository.diet;
 import android.util.Log;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import androidx.annotation.NonNull;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -17,6 +23,7 @@ import it.unimib.icasiduso.sportrack.data.repository.food.IMealPlanRepository;
 import it.unimib.icasiduso.sportrack.data.source.diet.GeminiCallback;
 import it.unimib.icasiduso.sportrack.data.source.diet.IDietDataSource;
 import it.unimib.icasiduso.sportrack.data.service.AiService;
+import it.unimib.icasiduso.sportrack.model.ai.AiFeedback;
 import it.unimib.icasiduso.sportrack.model.diet.DietPlan;
 import it.unimib.icasiduso.sportrack.model.food.Food;
 import it.unimib.icasiduso.sportrack.model.food.MealFood;
@@ -38,10 +45,10 @@ public class DietRepository implements IDietRepository {
     }
 
     @Override
-    public void getAiDietPlan(String goal, int kcal, List<String> allergies, GetDietPlanCallback callback) {
+    public void getAiDietPlan(String goal, int kcal, List<String> allergies, List<String> preferences, GetDietPlanCallback callback) {
         Log.d(TAG, "getAiDietPlan: Avvio generazione per " + goal + " (" + kcal + " kcal)");
 
-        String prompt = AiService.buildDietPrompt(goal, kcal, allergies);
+        String prompt = AiService.buildDietPrompt(goal, kcal, allergies, preferences);
 
         dietRemoteDataSource.generateDietPlan(prompt, new GeminiCallback() {
             @Override
@@ -66,7 +73,7 @@ public class DietRepository implements IDietRepository {
                 try {
                     JSONObject schema = new JSONObject();
                     schema.put("goal", "String");
-                    schema.put("daily_calories", "Integer");
+                    schema.put("daily_calories", "Number");
                     
                     JSONArray daysArraySchema = new JSONArray();
                     JSONObject daySchema = new JSONObject();
@@ -83,6 +90,7 @@ public class DietRepository implements IDietRepository {
                     foodSchema.put("protein", "Number");
                     foodSchema.put("fat", "Number");
                     foodSchema.put("carbs", "Number");
+                    foodSchema.put("category", "String");
                     
                     foodsArraySchema.put(foodSchema);
                     mealSchema.put("foods", foodsArraySchema);
@@ -94,7 +102,7 @@ public class DietRepository implements IDietRepository {
                     schema.put("days", daysArraySchema);
 
                     AiResponseValidator.ValidationResult validationResult = 
-                            AiResponseValidator.validate(fullResult, schema);
+                            AiResponseValidator.validate(fullResult, schema, allergies);
 
                     if (validationResult.isSuccess()) {
                         String sanitizedJson = validationResult.getSanitizedData();
@@ -106,7 +114,9 @@ public class DietRepository implements IDietRepository {
                         loadIntoFoodSystem(sanitizedJson);
                         
                         callback.onComplete(sanitizedJson);
+                        callback.onSuccess(dietPlan);
                     } else {
+                        Log.e(TAG, "Validation Failed: " + validationResult.getMessage());
                         callback.onError("Errore validazione AI: " + validationResult.getMessage());
                     }
 
@@ -129,36 +139,40 @@ public class DietRepository implements IDietRepository {
             IMealFoodRepository mealFoodRepo = ServiceLocator.getInstance().getMealFoodRepository();
             IFoodRepository foodRepo = ServiceLocator.getInstance().getFoodRepository();
 
-            MealPlan newPlan = new MealPlan(userId, "AI Diet: " + root.getString("goal"));
+            String goalTitle = root.optString("goal", "AI Plan");
+            MealPlan newPlan = new MealPlan(userId, "AI Diet: " + goalTitle);
             
             mealPlanRepo.newMealPlan(newPlan, new IMealPlanRepository.SaveMealPlanCallback() {
                 @Override
                 public void onSuccess() {
-                    // MealPlan saved, now process days and meals
                     try {
-                        JSONArray days = root.getJSONArray("days");
+                        JSONArray days = root.optJSONArray("days");
+                        if (days == null) return;
+
                         for (int i = 0; i < days.length(); i++) {
                             JSONObject dayObj = days.getJSONObject(i);
-                            String dayName = dayObj.getString("day");
-                            JSONArray meals = dayObj.getJSONArray("meals");
+                            String dayName = dayObj.optString("day", "Monday");
+                            JSONArray meals = dayObj.optJSONArray("meals");
+                            if (meals == null) continue;
                             
                             for (int j = 0; j < meals.length(); j++) {
                                 JSONObject mealObj = meals.getJSONObject(j);
-                                String mealType = mealObj.getString("type");
-                                JSONArray foods = mealObj.getJSONArray("foods");
+                                String mealType = mealObj.optString("type", "Meal");
+                                JSONArray foods = mealObj.optJSONArray("foods");
+                                if (foods == null) continue;
                                 
                                 for (int k = 0; k < foods.length(); k++) {
                                     JSONObject foodObj = foods.getJSONObject(k);
-                                    Food food = new Food(
-                                        foodObj.getString("label"),
-                                        foodObj.getDouble("calories"),
-                                        foodObj.getDouble("protein"),
-                                        foodObj.getDouble("fat"),
-                                        foodObj.getDouble("carbs"),
-                                        null
-                                    );
                                     
-                                    // Save food to get ID if needed, then create MealFood
+                                    String label = foodObj.optString("label", foodObj.optString("name", "Unknown Food"));
+                                    double cals = foodObj.optDouble("calories", foodObj.optDouble("kcal", 0));
+                                    double prot = foodObj.optDouble("protein", 0);
+                                    double fat = foodObj.optDouble("fat", 0);
+                                    double carbs = foodObj.optDouble("carbs", 0);
+                                    String category = foodObj.optString("category", "Snack");
+
+                                    Food food = new Food(label, cals, prot, fat, carbs, null, category);
+                                    
                                     foodRepo.saveFoods(Collections.singletonList(food), new IFoodRepository.GetFoodsCallback() {
                                         @Override
                                         public void onSuccess(List<Food> foods) {
@@ -177,8 +191,8 @@ public class DietRepository implements IDietRepository {
                                 }
                             }
                         }
-                    } catch (JSONException e) {
-                        Log.e(TAG, "Error loading into food system", e);
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error parsing diet JSON for activation", e);
                     }
                 }
 
@@ -218,5 +232,32 @@ public class DietRepository implements IDietRepository {
     @Override
     public void deleteDietPlan(DietPlan dietPlan) {
         dietLocalDataSource.deleteDietPlan(dietPlan);
+    }
+
+    @Override
+    public void saveFeedback(AiFeedback feedback, SaveFeedbackCallback callback) {
+        String safeKey = feedback.getUserId() + "_" + Math.abs(feedback.getResponse().hashCode());
+        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("ai_feedbacks").child(safeKey);
+        feedback.setId(safeKey);
+        ref.setValue(feedback)
+                .addOnSuccessListener(aVoid -> callback.onSuccess())
+                .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
+    }
+
+    @Override
+    public void checkFeedbackExists(String userId, String serializedPlan, CheckFeedbackCallback callback) {
+        String safeKey = userId + "_" + Math.abs(serializedPlan.hashCode());
+        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("ai_feedbacks").child(safeKey);
+        ref.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                callback.onResult(snapshot.exists());
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                callback.onResult(false);
+            }
+        });
     }
 }

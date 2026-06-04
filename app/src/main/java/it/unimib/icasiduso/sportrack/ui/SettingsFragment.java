@@ -24,6 +24,19 @@ import com.google.firebase.auth.FirebaseUser;
 
 import java.util.Locale;
 
+import androidx.work.WorkManager;
+import android.app.TimePickerDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.core.content.ContextCompat;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import android.os.Build;
+
+import it.unimib.icasiduso.sportrack.notifications.ReminderWorker;
+
 import it.unimib.icasiduso.sportrack.App;
 import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.data.repository.schedule.IScheduleRepository;
@@ -42,6 +55,14 @@ public class SettingsFragment extends Fragment {
     private ScheduleViewModel scheduleViewModel;
     private UserViewModel userViewModel;
     private FragmentSettingsBinding binding;
+    private SharedPreferences prefs;
+
+    private final ActivityResultLauncher<String> requestPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (!isGranted) {
+                    Toast.makeText(requireContext(), "Notifications permission is required to send reminders.", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     public SettingsFragment() {
     }
@@ -73,14 +94,27 @@ public class SettingsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE);
+
         binding.darkModeSwitch.post(() -> {
-            int currentNightMode =
-                    getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-            binding.darkModeSwitch.setChecked(currentNightMode == Configuration.UI_MODE_NIGHT_YES);
+            if (binding == null) return;
+            boolean isDarkMode = prefs.getBoolean("dark_mode", false);
+            binding.darkModeSwitch.setChecked(isDarkMode);
         });
 
-        Locale currentLocale = getResources().getConfiguration().getLocales().get(0);
-        binding.languageSwitch.setChecked(currentLocale.getLanguage().equals("it"));
+        String lang = prefs.getString("language", "en");
+        binding.languageSwitch.setChecked(lang.equals("it"));
+
+
+
+        // Load existing preferences
+        binding.switchMealReminder.setChecked(prefs.getBoolean("pref_meal_reminder", false));
+        binding.btnMealTime.setText(prefs.getString("pref_meal_time", "08:00"));
+
+        binding.switchWorkoutReminder.setChecked(prefs.getBoolean("pref_workout_reminder", false));
+        binding.btnWorkoutTime.setText(prefs.getString("pref_workout_time", "18:00"));
+
+        binding.switchGoalRefresh.setChecked(prefs.getBoolean("pref_goal_refresh", false));
 
         setListeners();
         observeViewModel();
@@ -94,11 +128,16 @@ public class SettingsFragment extends Fragment {
                     requireActivity().finish();
                 }));
 
-        binding.darkModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> AppCompatDelegate.setDefaultNightMode(
-                isChecked ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO));
+        binding.darkModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefs.edit().putBoolean("dark_mode", isChecked).apply();
+            AppCompatDelegate.setDefaultNightMode(
+                isChecked ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+        });
 
         binding.languageSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            Locale newLocale = isChecked ? new Locale("it") : new Locale("en");
+            String newLang = isChecked ? "it" : "en";
+            prefs.edit().putString("language", newLang).apply();
+            Locale newLocale = new Locale(newLang);
             Configuration config = new Configuration();
             config.setLocale(newLocale);
             getResources().updateConfiguration(config, getResources().getDisplayMetrics());
@@ -145,6 +184,83 @@ public class SettingsFragment extends Fragment {
             });
         });
 
+        // Notifications Handling
+        binding.switchMealReminder.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefs.edit().putBoolean("pref_meal_reminder", isChecked).apply();
+            if (isChecked) {
+                checkNotificationPermission();
+                ReminderWorker.scheduleNext(requireContext(), ReminderWorker.TYPE_MEAL, binding.btnMealTime.getText().toString());
+            } else {
+                WorkManager.getInstance(requireContext()).cancelUniqueWork(ReminderWorker.TYPE_MEAL);
+            }
+        });
+
+        binding.btnMealTime.setOnClickListener(v -> showTimePicker(binding.btnMealTime, "pref_meal_time", ReminderWorker.TYPE_MEAL));
+
+        binding.switchWorkoutReminder.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefs.edit().putBoolean("pref_workout_reminder", isChecked).apply();
+            if (isChecked) {
+                checkNotificationPermission();
+                ReminderWorker.scheduleNext(requireContext(), ReminderWorker.TYPE_WORKOUT, binding.btnWorkoutTime.getText().toString());
+            } else {
+                WorkManager.getInstance(requireContext()).cancelUniqueWork(ReminderWorker.TYPE_WORKOUT);
+            }
+        });
+
+        binding.btnWorkoutTime.setOnClickListener(v -> showTimePicker(binding.btnWorkoutTime, "pref_workout_time", ReminderWorker.TYPE_WORKOUT));
+
+        binding.switchGoalRefresh.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefs.edit().putBoolean("pref_goal_refresh", isChecked).apply();
+            if (isChecked) {
+                checkNotificationPermission();
+                ReminderWorker.scheduleNext(requireContext(), ReminderWorker.TYPE_GOAL_REFRESH, "10:00");
+            } else {
+                WorkManager.getInstance(requireContext()).cancelUniqueWork(ReminderWorker.TYPE_GOAL_REFRESH);
+            }
+        });
+
+        binding.labelMealReminder.setOnClickListener(v -> {
+            checkNotificationPermission();
+            it.unimib.icasiduso.sportrack.notifications.NotificationHelper.sendMealReminder(requireContext());
+        });
+
+        binding.labelWorkoutReminder.setOnClickListener(v -> {
+            checkNotificationPermission();
+            it.unimib.icasiduso.sportrack.notifications.NotificationHelper.sendWorkoutReminder(requireContext());
+        });
+
+        binding.labelGoalRefresh.setOnClickListener(v -> {
+            checkNotificationPermission();
+            it.unimib.icasiduso.sportrack.notifications.NotificationHelper.sendGoalRefreshReminder(requireContext());
+        });
+    }
+
+    private void checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        }
+    }
+
+    private void showTimePicker(android.widget.Button button, String prefKey, String workerType) {
+        String currentTime = button.getText().toString();
+        String[] parts = currentTime.split(":");
+        int hour = Integer.parseInt(parts[0]);
+        int minute = Integer.parseInt(parts[1]);
+
+        TimePickerDialog timePickerDialog = new TimePickerDialog(requireContext(),
+                (view, hourOfDay, minuteOfHour) -> {
+                    String formattedTime = String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minuteOfHour);
+                    button.setText(formattedTime);
+                    prefs.edit().putString(prefKey, formattedTime).apply();
+
+                    // Reschedule if currently active
+                    if (prefs.getBoolean(prefKey.replace("time", "reminder"), false)) {
+                        ReminderWorker.scheduleNext(requireContext(), workerType, formattedTime);
+                    }
+                }, hour, minute, true);
+        timePickerDialog.show();
     }
 
 

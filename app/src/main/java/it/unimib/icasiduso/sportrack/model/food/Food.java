@@ -23,12 +23,13 @@ public class Food implements Parcelable {
     private double fat;
     private double carbs;
     private String image;
+    private String category;
 
     public Food() {
     }
 
     @Ignore
-    public Food(long id, String label, double calories, double protein, double fat, double carbs, String image) {
+    public Food(long id, String label, double calories, double protein, double fat, double carbs, String image, String category) {
         this.id = id;
         this.label = label;
         this.calories = calories;
@@ -36,16 +37,23 @@ public class Food implements Parcelable {
         this.fat = fat;
         this.carbs = carbs;
         this.image = image;
+        this.category = category;
     }
 
     @Ignore
     public Food(String label, double calories, double protein, double fat, double carbs, String image) {
+        this(label, calories, protein, fat, carbs, image, null);
+    }
+
+    @Ignore
+    public Food(String label, double calories, double protein, double fat, double carbs, String image, String category) {
         this.label = label;
         this.calories = calories;
         this.protein = protein;
         this.fat = fat;
         this.carbs = carbs;
         this.image = image;
+        this.category = category;
         this.id = generateFoodId(label);
     }
 
@@ -57,6 +65,7 @@ public class Food implements Parcelable {
         fat = in.readDouble();
         carbs = in.readDouble();
         image = in.readString();
+        category = in.readString();
     }
 
     public static final Creator<Food> CREATOR = new Creator<Food>() {
@@ -138,17 +147,25 @@ public class Food implements Parcelable {
         this.image = image;
     }
 
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Food food = (Food) o;
-        return id == food.id && Double.compare(food.calories, calories) == 0 && Double.compare(food.protein, protein) == 0 && Double.compare(food.fat, fat) == 0 && Double.compare(food.carbs, carbs) == 0 && Objects.equals(label, food.label) && Objects.equals(image, food.image);
+        return id == food.id && Double.compare(food.calories, calories) == 0 && Double.compare(food.protein, protein) == 0 && Double.compare(food.fat, fat) == 0 && Double.compare(food.carbs, carbs) == 0 && Objects.equals(label, food.label) && Objects.equals(image, food.image) && Objects.equals(category, food.category);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, label, calories, protein, fat, carbs, image);
+        return Objects.hash(id, label, calories, protein, fat, carbs, image, category);
     }
 
     @Override
@@ -165,5 +182,6 @@ public class Food implements Parcelable {
         dest.writeDouble(fat);
         dest.writeDouble(carbs);
         dest.writeString(image);
+        dest.writeString(category);
     }
 }

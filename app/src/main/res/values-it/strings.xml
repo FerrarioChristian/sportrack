@@ -119,14 +119,69 @@
     <string name="ai_diet_title">Personalizza la tua Dieta</string>
     <string name="ai_diet_goal_label">Il tuo obiettivo:</string>
     <string name="ai_diet_calories_label">Calorie giornaliere desiderate: %1$d kcal</string>
-    <string name="ai_diet_allergies_label">Allergies o preferenze:</string>
+    <string name="ai_diet_allergies_label">Allergie:</string>
+    <string name="ai_diet_preferences_label">Preferenze alimentari:</string>
     <string name="ai_diet_generate_btn">Genera Piano con AI</string>
     <string name="ai_diet_gluten_free">Senza Glutine</string>
     <string name="ai_diet_lactose_free">Senza Lattosio</string>
     <string name="ai_diet_vegan">Vegano</string>
+    <string name="ai_diet_nuts">Frutta a guscio</string>
+    <string name="ai_diet_shellfish">Crostacei</string>
+    <string name="ai_diet_eggs">Uova</string>
+    <string name="ai_diet_soy">Soia</string>
+    <string name="ai_diet_fish">Pesce</string>
+    <string name="ai_diet_dairy">Latticini</string>
+    <string name="ai_diet_keto">Chetogenica</string>
+    <string name="ai_diet_halal">Halal</string>
+    <string name="ai_diet_vegetarian">Vegetariana</string>
+    <string name="ai_diet_paleo">Paleo</string>
+    <string name="ai_diet_low_carb">Pochi Carboidrati</string>
+
     <string name="ai_diet_history_title">I Miei Piani Alimentari</string>
     <string name="ai_diet_history_empty">Nessun piano trovato. Genera il tuo primo piano!</string>
     <string name="ai_diet_detail_title">Dettaglio Piano Alimentare</string>
     <string name="delete_diet_confirm">Sei sicuro di voler eliminare questo piano alimentare?</string>
     <string name="ai_diet_delete_confirmation">Sei sicuro di voler eliminare il piano alimentare: %1$s?</string>
+
+    <!-- AI Disclaimer -->
+    <string name="ai_disclaimer_title">Disclaimer contenuti AI</string>
+    <string name="ai_disclaimer_short">I contenuti generati dall\'AI possono essere imprecisi. Non sostituiscono il parere di un professionista.</string>
+    <string name="ai_disclaimer_full">I dati nutrizionali e le immagini generati dall\'AI sono solo a scopo informativo e possono contenere errori. Questo non deve sostituire il parere medico o nutrizionale professionale. \n\n&lt;b>AVVERTENZA ALLERGIE:&lt;/b> Gli utenti con allergie gravi devono verificare manualmente tutti gli ingredienti, indipendentemente dall\'output dell\'app.</string>
+
+    <!-- Interview strings -->
+    <string name="interview_title">Intervista Utente</string>
+    <string name="interview_goals_prompt">Raccontaci i tuoi obiettivi</string>
+    <string name="interview_activity_level">Livello di Attività</string>
+    <string name="interview_weight_hint">Peso (kg)</string>
+    <string name="interview_height_hint">Altezza (cm)</string>
+    <string name="interview_age_hint">Età</string>
+    <string name="interview_gender">Genere</string>
+    <string name="interview_male">Uomo</string>
+    <string name="interview_female">Donna</string>
+    <string name="interview_submit">Invia</string>
+    <string name="interview_fill_fields_error">Per favore compila tutti i campi biometrici</string>
+    <string name="interview_update_success">Profilo aggiornato</string>
+    <string name="interview_update_failure">Aggiornamento fallito</string>
+
+    <string-array name="goals_array">
+        <item>Perdita di peso</item>
+        <item>Guadagno muscolare</item>
+        <item>Mantenimento</item>
+        <item>Migliorare il fitness</item>
+    </string-array>
+
+    <string-array name="activity_levels_array">
+        <item>Sedentario</item>
+        <item>Leggermente attivo</item>
+        <item>Moderatamente attivo</item>
+        <item>Molto attivo</item>
+        <item>Extra attivo</item>
+    </string-array>
+
+    <string-array name="diet_goals">
+        <item>Perdita di peso</item>
+        <item>Mantenimento</item>
+        <item>Aumento massa muscolare</item>
+        <item>Definizione</item>
+    </string-array>
 </resources>
