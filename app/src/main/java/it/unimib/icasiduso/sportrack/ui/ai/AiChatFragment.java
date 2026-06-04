@@ -109,6 +109,15 @@ public class AiChatFragment extends Fragment {
                 viewModel.errorMessage.setValue(""); // Reset
             }
         });
+        
+        viewModel.generatedDietPlan.observe(getViewLifecycleOwner(), dietPlan -> {
+            if (dietPlan != null) {
+                Bundle bundle = new Bundle();
+                bundle.putString("diet_id", dietPlan.getId());
+                androidx.navigation.Navigation.findNavController(requireView()).navigate(R.id.action_aiChatFragment_to_dietDetailFragment, bundle);
+                viewModel.generatedDietPlan.setValue(null); // Reset
+            }
+        });
 
         cardDisclaimer.setOnClickListener(v -> showFullDisclaimer());
 
@@ -127,7 +136,7 @@ public class AiChatFragment extends Fragment {
         });
 
         btnGenerate.setOnClickListener(v -> {
-            tvResult.setText("");
+            tvResult.setVisibility(View.GONE);
             cardFeedback.setVisibility(View.GONE);
             ratingBar.setRating(0);
             etFeedbackComments.setText("");
@@ -139,8 +148,7 @@ public class AiChatFragment extends Fragment {
                     new GeminiCallback() {
                         @Override
                         public void onProgress(String chunk) {
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() -> tvResult.append(chunk));
+                            // Do nothing, just show loading overlay
                         }
                         @Override
                         public void onError(String m) {
@@ -152,15 +160,12 @@ public class AiChatFragment extends Fragment {
 
                         @Override
                         public void onComplete() {
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() -> tvResult.append(getString(R.string.ai_complete)));
+                            // Do nothing
                         }
 
                         @Override
                         public void onComplete(String fullResult) {
-                            if (getActivity() != null) {
-                                getActivity().runOnUiThread(() -> cardFeedback.setVisibility(View.VISIBLE));
-                            }
+                            // Navigation happens via observer on generatedDietPlan
                         }
                     }
             );

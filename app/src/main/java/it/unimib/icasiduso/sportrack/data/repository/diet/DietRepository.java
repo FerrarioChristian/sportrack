@@ -114,6 +114,7 @@ public class DietRepository implements IDietRepository {
                         loadIntoFoodSystem(sanitizedJson);
                         
                         callback.onComplete(sanitizedJson);
+                        callback.onSuccess(dietPlan);
                     } else {
                         Log.e(TAG, "Validation Failed: " + validationResult.getMessage());
                         callback.onError("Errore validazione AI: " + validationResult.getMessage());

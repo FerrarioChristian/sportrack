@@ -10,7 +10,9 @@ import java.util.List;
 
 /**
  * Validation layer for AI-generated responses.
- * Ensures JSON schema integrity, type safety, and filters hallucinations.
+ * Follows the Single Responsibility Principle (SRP) by exclusively handling
+ * the sanitization, structural verification, and safety filtering of LLM outputs.
+ * Ensures JSON schema integrity, type safety, and mitigates hallucinations.
  */
 public class AiResponseValidator {
     private static final String TAG = "AiResponseValidator";
@@ -44,10 +46,14 @@ public class AiResponseValidator {
     }
 
     /**
-     * Validates and sanitizes the raw AI string with safety checks.
-     * @param rawResponse The raw string from Gemini/LLM.
-     * @param schema A JSONObject representing expected keys and their types.
-     * @param forbiddenTerms A list of terms that should not appear in the food labels (safety check).
+     * Validates and sanitizes the raw AI string with advanced safety checks.
+     * This is a defensive programming barrier that ensures only safe, perfectly structured
+     * JSON reaches the rest of the application.
+     *
+     * @param rawResponse The raw string from Gemini/LLM, which may contain markdown or conversational filler.
+     * @param schema A {@link JSONObject} representing the expected keys and their specific types.
+     * @param forbiddenTerms A list of terms (e.g., allergies) that should absolutely not appear in the payload.
+     * @return A {@link ValidationResult} indicating success or failure, alongside the sanitized JSON payload.
      */
     public static ValidationResult validate(String rawResponse, JSONObject schema, List<String> forbiddenTerms) {
         try {
@@ -86,6 +92,15 @@ public class AiResponseValidator {
         }
     }
 
+    /**
+     * Performs a strict blacklist check against the generated payload.
+     * Ensures that sensitive or restricted terms (e.g., user allergies) do not
+     * leak into the final generated diet.
+     *
+     * @param obj The parsed JSON payload from the AI.
+     * @param forbiddenTerms List of terms to filter out.
+     * @return The forbidden term that triggered the violation, or null if the payload is safe.
+     */
     private static String checkSafetyViolations(JSONObject obj, List<String> forbiddenTerms) {
         String fullContent = obj.toString().toLowerCase();
         for (String term : forbiddenTerms) {

@@ -16,11 +16,22 @@ import androidx.core.app.NotificationManagerCompat;
 import it.unimib.icasiduso.sportrack.R;
 import it.unimib.icasiduso.sportrack.main.MainActivity;
 
+/**
+ * Utility class to manage and dispatch local system notifications.
+ * Handles the creation of Android Notification Channels (required from API 26+)
+ * and formatting of intents.
+ */
 public class NotificationHelper {
 
     public static final String CHANNEL_REMINDERS_ID = "channel_reminders";
     public static final String CHANNEL_SYSTEM_ID = "channel_system";
 
+    /**
+     * Initializes the notification channels. Should be called early in the application lifecycle
+     * (e.g., in Application.onCreate or MainActivity.onCreate).
+     *
+     * @param context The application context.
+     */
     public static void createNotificationChannels(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager manager = context.getSystemService(NotificationManager.class);
@@ -58,6 +69,10 @@ public class NotificationHelper {
         sendNotification(context, CHANNEL_SYSTEM_ID, 1003, "Goal Refresh Time!", "It's been 90 days! Time to review and update your fitness goals.");
     }
 
+    /**
+     * Builds and dispatches the actual notification to the system tray.
+     * Checks for the Android 13+ POST_NOTIFICATIONS permission before dispatching.
+     */
     private static void sendNotification(Context context, String channelId, int notificationId, String title, String text) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {

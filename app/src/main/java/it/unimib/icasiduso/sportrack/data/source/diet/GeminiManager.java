@@ -10,17 +10,31 @@ import org.reactivestreams.Publisher;
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
 
+/**
+ * Facade class for interacting with the Google Gemini AI SDK.
+ * This manager completely hides the underlying complexity of {@link GenerativeModelFutures} 
+ * and Reactive Streams (Publisher/Subscriber), exposing a clean, abstract, and synchronous-looking
+ * callback interface ({@link GeminiCallback}) to the rest of the application.
+ */
 public class GeminiManager {
 
     private GenerativeModelFutures modelFutures;
 
     public GeminiManager() {
         GenerativeModel generativeModel = FirebaseAI.getInstance(GenerativeBackend.googleAI())
-                .generativeModel("gemini-2.5-flash-lite");
+                .generativeModel("gemini-2.5-flash");
 
         this.modelFutures = GenerativeModelFutures.from(generativeModel);
     }
 
+    /**
+     * Connects to the Gemini AI API to generate a diet plan based on the given prompt.
+     * Maps the underlying asynchronous stream into standard callback events, preventing
+     * the exposure of Reactive Streams infrastructure to higher architectural layers.
+     *
+     * @param prompt The complete, validated text prompt to send to the AI.
+     * @param callback The {@link GeminiCallback} to receive streaming progress and final completion.
+     */
     public void generaPiano(String prompt, GeminiCallback callback) {
         Content content = new Content.Builder()
                 .addText(prompt)
