@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.slider.Slider;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,10 +51,10 @@ public class AiChatFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
+
         IDietRepository repository = ServiceLocator.getInstance().getDietRepository();
         viewModel = new ViewModelProvider(this, new RequestViewModel.Factory(repository)).get(RequestViewModel.class);
-        userViewModel = new ViewModelProvider(requireActivity(), 
+        userViewModel = new ViewModelProvider(requireActivity(),
                 new UserViewModel.Factory(ServiceLocator.getInstance().getUserRepository())).get(UserViewModel.class);
 
         // Binding
@@ -84,7 +85,7 @@ public class AiChatFragment extends Fragment {
                 tvLabelCalories.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
             } else {
                 btnGenerate.setEnabled(true);
-                tvLabelCalories.setTextColor(getResources().getColor(android.R.color.black));
+                tvLabelCalories.setTextColor(MaterialColors.getColor(tvLabelCalories, com.google.android.material.R.attr.colorOnSurface));
             }
         });
 
@@ -109,7 +110,7 @@ public class AiChatFragment extends Fragment {
                 viewModel.errorMessage.setValue(""); // Reset
             }
         });
-        
+
         viewModel.generatedDietPlan.observe(getViewLifecycleOwner(), dietPlan -> {
             if (dietPlan != null) {
                 Bundle bundle = new Bundle();
@@ -153,7 +154,7 @@ public class AiChatFragment extends Fragment {
                         @Override
                         public void onError(String m) {
                             if (getActivity() != null)
-                                getActivity().runOnUiThread(() -> 
+                                getActivity().runOnUiThread(() ->
                                     Toast.makeText(getContext(), getString(R.string.ai_error, m), Toast.LENGTH_SHORT).show()
                                 );
                         }

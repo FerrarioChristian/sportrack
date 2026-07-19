@@ -167,7 +167,7 @@
                 android:layout_marginTop="24dp"
                 android:text="@string/ai_disclaimer_short"
                 android:textAlignment="center"
-                android:textColor="#616161"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="11sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -184,6 +184,6 @@
         android:layout_margin="16dp"
         app:srcCompat="@drawable/baseline_share_24"
         android:contentDescription="Share Plan" />
-        
+
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </layout>
